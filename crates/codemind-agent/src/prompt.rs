@@ -29,7 +29,13 @@ Regras:
 
 /// Load persistent instruction files and a short project overview.
 pub fn project_context(root: &Path) -> String {
-    let mut out = format!("\n\n# Projeto\nDiretório raiz: {}\nSistema: {} ({})\n", root.display(), std::env::consts::OS, std::env::consts::ARCH);
+    let mut out = format!(
+        "\n\n# Projeto\nDiretório raiz: {}\nSistema: {} ({}); shell de run_command: {}\n",
+        root.display(),
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        codemind_core::platform::shell_name()
+    );
     out.push_str(&format!("Data: {}\n", chrono::Local::now().format("%Y-%m-%d")));
     if root.join(".git").exists() {
         out.push_str("Repositório git: sim\n");

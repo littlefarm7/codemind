@@ -75,13 +75,15 @@ async fn shell_and_timeout() {
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
     c.output = Some(tx);
     let sh = ToolRegistry::builtin().get("run_command").unwrap();
-    let out = sh.run(&c, json!({"command":"echo ola && echo erro 1>&2"})).await.unwrap();
+    let cmd = if cfg!(windows) { "echo ola; [Console]::Error.WriteLine('erro')" } else { "echo ola && echo erro 1>&2" };
+    let out = sh.run(&c, json!({"command":cmd})).await.unwrap();
     assert!(!out.is_error);
     assert!(out.content.contains("ola") && out.content.contains("erro") && out.content.contains("código de saída: 0"));
     assert!(rx.recv().await.is_some());
     let out = sh.run(&c, json!({"command":"exit 3"})).await.unwrap();
     assert!(out.is_error && out.content.contains("3"));
-    let out = sh.run(&c, json!({"command":"sleep 5","timeout_secs":1})).await.unwrap();
+    let sleep = if cfg!(windows) { "Start-Sleep -Seconds 5" } else { "sleep 5" };
+    let out = sh.run(&c, json!({"command":sleep,"timeout_secs":1})).await.unwrap();
     assert!(out.is_error && out.content.contains("tempo limite"));
 }
 

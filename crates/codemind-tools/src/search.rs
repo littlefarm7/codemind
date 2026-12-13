@@ -65,7 +65,7 @@ impl Tool for Glob {
         if res.is_empty() {
             return Ok(ToolOutput::ok("Nenhum arquivo encontrado."));
         }
-        Ok(ToolOutput::ok(res.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n")))
+        Ok(ToolOutput::ok(res.iter().map(|p| p.to_string_lossy().replace('\\', "/")).collect::<Vec<_>>().join("\n")))
     }
 }
 
@@ -123,7 +123,7 @@ impl Tool for Grep {
                     continue;
                 }
                 let text = String::from_utf8_lossy(&bytes);
-                let rel = e.path().strip_prefix(&root).unwrap_or(e.path()).display().to_string();
+                let rel = codemind_core::platform::rel_slash(e.path(), &root);
                 for (i, l) in text.lines().enumerate() {
                     if re.is_match(l) {
                         let l = l.trim_end();

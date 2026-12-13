@@ -56,7 +56,7 @@ impl ToolContext {
 
     /// Path relative to the root for display.
     pub fn display(&self, p: &Path) -> String {
-        p.strip_prefix(&self.root).map(|r| r.display().to_string()).unwrap_or_else(|_| p.display().to_string())
+        codemind_core::platform::rel_slash(p, &self.root)
     }
 
     /// Risk of reading (`write == false`) or writing a path.

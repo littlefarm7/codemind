@@ -26,8 +26,9 @@ pub fn current_os() -> Os {
 /// Program and arguments that run `command` in the platform shell.
 pub fn shell_command(command: &str) -> (String, Vec<String>) {
     if cfg!(windows) {
-        // PowerShell is available on every supported Windows version.
-        ("powershell.exe".into(), vec!["-NoProfile".into(), "-NonInteractive".into(), "-Command".into(), command.into()])
+        // Prefer PowerShell 7 (supports `&&`/`||` like POSIX shells); Windows
+        // PowerShell 5.1 is always present as a fallback.
+        (shell_name().into(), vec!["-NoProfile".into(), "-NonInteractive".into(), "-Command".into(), command.into()])
     } else if flatpak_host_commands() {
         // Inside the Flatpak sandbox there are no compilers or project tools:
         // run on the host through the Flatpak portal (needs
@@ -37,6 +38,30 @@ pub fn shell_command(command: &str) -> (String, Vec<String>) {
     } else {
         let sh = std::env::var("SHELL").ok().filter(|s| s.ends_with("bash") || s.ends_with("zsh"));
         (sh.unwrap_or_else(|| "/bin/sh".into()), vec!["-c".into(), command.into()])
+    }
+}
+
+/// Name of the shell used for commands (shown to the model).
+pub fn shell_name() -> &'static str {
+    if cfg!(windows) {
+        static PWSH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if *PWSH.get_or_init(|| which("pwsh").is_some()) {
+            "pwsh"
+        } else {
+            "powershell.exe"
+        }
+    } else {
+        "sh"
+    }
+}
+
+/// Path relative to `base`, always with `/` separators (stable tool output).
+pub fn rel_slash(path: &Path, base: &Path) -> String {
+    let r = path.strip_prefix(base).unwrap_or(path).to_string_lossy().to_string();
+    if cfg!(windows) {
+        r.replace('\\', "/")
+    } else {
+        r
     }
 }
 
