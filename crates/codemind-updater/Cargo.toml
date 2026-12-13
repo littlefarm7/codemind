@@ -1,0 +1,27 @@
+[package]
+name = "codemind-updater"
+description = "Signed, verified multi-platform updates for CodeMind"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+codemind-core.workspace = true
+codemind-models.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util = "0.7"
+reqwest.workspace = true
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+base64 = "0.22"
+rand = "0.8"
+semver = "1"
+tar = "0.4"
+flate2 = "1"
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["net"] }
