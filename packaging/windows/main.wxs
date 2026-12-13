@@ -32,10 +32,12 @@
           <Component Id="License" Guid="*">
             <File Id="LicenseFile" Name="LICENSE.txt" DiskId="1" Source="LICENSE" KeyPath="yes"/>
           </Component>
+          <!-- The GUI lives outside bin\: Windows ignores letter case, so
+               CodeMind.exe and codemind.exe cannot share a folder. -->
+          <Component Id="GuiBinary" Guid="43CFA856-7220-46B9-BBE9-9E4ACDFC139A">
+            <File Id="GuiExe" Name="CodeMind.exe" DiskId="1" Source="$(var.CargoTargetBinDir)\codemind-gui.exe" KeyPath="yes"/>
+          </Component>
           <Directory Id="Bin" Name="bin">
-            <Component Id="GuiBinary" Guid="43CFA856-7220-46B9-BBE9-9E4ACDFC139A">
-              <File Id="GuiExe" Name="CodeMind.exe" DiskId="1" Source="$(var.CargoTargetBinDir)\codemind-gui.exe" KeyPath="yes"/>
-            </Component>
             <Component Id="CliBinary" Guid="3B1F562E-3FC1-43F1-804C-C9EC2655EA2B">
               <File Id="CliExe" Name="codemind.exe" DiskId="1" Source="$(var.CargoTargetBinDir)\codemind.exe" KeyPath="yes"/>
             </Component>
@@ -48,14 +50,14 @@
       <Directory Id="ProgramMenuFolder">
         <Component Id="StartMenuShortcut" Guid="1BF1198C-7DDD-45FF-AF0E-FF6C303725E0">
           <Shortcut Id="StartMenuShortcut" Name="CodeMind" Description="Agente de programação"
-                    Target="[Bin]CodeMind.exe" WorkingDirectory="Bin" Icon="CodeMindIcon"/>
+                    Target="[APPLICATIONFOLDER]CodeMind.exe" WorkingDirectory="APPLICATIONFOLDER" Icon="CodeMindIcon"/>
           <RegistryValue Root="HKCU" Key="Software\CodeMind" Name="startmenu" Type="integer" Value="1" KeyPath="yes"/>
         </Component>
       </Directory>
       <Directory Id="DesktopFolder" Name="Desktop">
         <Component Id="DesktopShortcut" Guid="B759A5B8-D532-446C-BE6C-622849CAF8E4">
           <Shortcut Id="DesktopShortcut" Name="CodeMind" Description="Agente de programação"
-                    Target="[Bin]CodeMind.exe" WorkingDirectory="Bin" Icon="CodeMindIcon"/>
+                    Target="[APPLICATIONFOLDER]CodeMind.exe" WorkingDirectory="APPLICATIONFOLDER" Icon="CodeMindIcon"/>
           <RegistryValue Root="HKCU" Key="Software\CodeMind" Name="desktop" Type="integer" Value="1" KeyPath="yes"/>
         </Component>
       </Directory>

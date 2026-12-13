@@ -32,7 +32,9 @@ $Stage = Join-Path $Out "CodeMind-$Version-windows-$Arch"
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 Copy-Item "$Bin\codemind-gui.exe" "$Stage\CodeMind.exe"
-Copy-Item "$Bin\codemind.exe" "$Stage\codemind.exe"
+New-Item -ItemType Directory -Force -Path "$Stage\bin" | Out-Null
+# Windows ignores letter case: CodeMind.exe and codemind.exe cannot share a folder.
+Copy-Item "$Bin\codemind.exe" "$Stage\bin\codemind.exe"
 Copy-Item LICENSE, LICENSE-MIT, LICENSE-APACHE, README.md $Stage
 $Zip = "$Stage.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue

@@ -69,6 +69,6 @@ chmod +x "$SCRIPTS/postinstall"
 PKGROOT="$OUT/pkgroot"; rm -rf "$PKGROOT"; mkdir -p "$PKGROOT/Applications"; cp -R "$APP" "$PKGROOT/Applications/"
 SIGN_ARGS=(); [ -n "${MACOS_INSTALLER_IDENTITY:-}" ] && SIGN_ARGS=(--sign "$MACOS_INSTALLER_IDENTITY")
 pkgbuild --root "$PKGROOT" --identifier io.github.littlefarm7.CodeMind --version "$VERSION" \
-  --scripts "$SCRIPTS" --install-location / "${SIGN_ARGS[@]}" "$PKG"
+  --scripts "$SCRIPTS" --install-location / ${SIGN_ARGS[@]+"${SIGN_ARGS[@]}"} "$PKG"
 notarize "$PKG"
 echo "Criados: $DMG e $PKG"
