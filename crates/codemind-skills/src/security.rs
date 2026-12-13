@@ -88,7 +88,10 @@ pub fn scan(dir: &Path) -> SecurityReport {
                 continue;
             }
             let Ok(bytes) = std::fs::read(&p) else { continue };
-            let is_bin = bytes.starts_with(b"\x7fELF") || bytes.starts_with(b"MZ") || bytes.starts_with(&[0xcf, 0xfa, 0xed, 0xfe]) || bytes.starts_with(&[0xca, 0xfe, 0xba, 0xbe]);
+            let is_bin = bytes.starts_with(b"\x7fELF")
+                || bytes.starts_with(b"MZ")
+                || bytes.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
+                || bytes.starts_with(&[0xca, 0xfe, 0xba, 0xbe]);
             if is_bin {
                 r.binaries.push(rel);
                 continue;

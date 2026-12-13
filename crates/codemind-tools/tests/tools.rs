@@ -78,7 +78,7 @@ async fn shell_and_timeout() {
     let out = sh.run(&c, json!({"command":"echo ola && echo erro 1>&2"})).await.unwrap();
     assert!(!out.is_error);
     assert!(out.content.contains("ola") && out.content.contains("erro") && out.content.contains("código de saída: 0"));
-    assert_eq!(rx.recv().await.is_some(), true);
+    assert!(rx.recv().await.is_some());
     let out = sh.run(&c, json!({"command":"exit 3"})).await.unwrap();
     assert!(out.is_error && out.content.contains("3"));
     let out = sh.run(&c, json!({"command":"sleep 5","timeout_secs":1})).await.unwrap();

@@ -104,14 +104,7 @@ pub struct InferenceParams {
 
 impl Default for InferenceParams {
     fn default() -> Self {
-        Self {
-            temperature: 0.2,
-            top_p: 0.95,
-            max_tokens: 4096,
-            context_size: 0,
-            gpu_layers: -1,
-            threads: 0,
-        }
+        Self { temperature: 0.2, top_p: 0.95, max_tokens: 4096, context_size: 0, gpu_layers: -1, threads: 0 }
     }
 }
 
@@ -230,8 +223,7 @@ impl Settings {
             return Ok(Self::default());
         }
         let text = std::fs::read_to_string(&file)?;
-        let mut s: Settings = toml::from_str(&text)
-            .map_err(|e| anyhow::anyhow!("invalid settings file {}: {e}", file.display()))?;
+        let mut s: Settings = toml::from_str(&text).map_err(|e| anyhow::anyhow!("invalid settings file {}: {e}", file.display()))?;
         s.telemetry = false;
         Ok(s)
     }
@@ -273,9 +265,7 @@ mod tests {
     fn roundtrip() {
         let dir = tempfile::tempdir().unwrap();
         let paths = AppPaths::rooted(dir.path());
-        let mut s = Settings::default();
-        s.active_provider = "openai".into();
-        s.telemetry = true; // must never persist as true
+        let s = Settings { active_provider: "openai".into(), telemetry: true, ..Default::default() }; // telemetry must never persist as true
         s.save(&paths).unwrap();
         let l = Settings::load(&paths).unwrap();
         assert_eq!(l.active_provider, "openai");

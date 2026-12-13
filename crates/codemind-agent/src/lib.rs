@@ -146,7 +146,10 @@ impl Agent {
         if self.depth == 0 {
             s.push_str(&prompt::project_context(&self.ctx.root));
         } else {
-            s.push_str(&format!("\n\nVocê é um subagente. Diretório do projeto: {}. Conclua a tarefa e responda com um relatório final completo e objetivo.", self.ctx.root.display()));
+            s.push_str(&format!(
+                "\n\nVocê é um subagente. Diretório do projeto: {}. Conclua a tarefa e responda com um relatório final completo e objetivo.",
+                self.ctx.root.display()
+            ));
         }
         for e in &self.cfg.extra_system {
             s.push_str("\n\n");
@@ -320,7 +323,15 @@ impl Agent {
     }
 
     /// Decide permission for one call. Err = message to return to the model.
-    async fn authorize(&mut self, call: &ToolCall, assessment: &RiskAssessment, command: Option<String>, summary: &str, tx: &EventSender, cancel: &CancellationToken) -> Result<(), String> {
+    async fn authorize(
+        &mut self,
+        call: &ToolCall,
+        assessment: &RiskAssessment,
+        command: Option<String>,
+        summary: &str,
+        tx: &EventSender,
+        cancel: &CancellationToken,
+    ) -> Result<(), String> {
         let key = format!("{}:{}", call.name, command.clone().unwrap_or_default());
         match self.policy.decide(assessment, command.as_deref()) {
             Decision::Allow => Ok(()),
@@ -414,8 +425,14 @@ impl Agent {
             if let HookOutcome::Block(r) = self.hooks.run("post_tool_use", Some(&c.name), &post, &self.ctx.root).await {
                 o.content.push_str(&format!("\n[hook pós-execução]: {r}"));
             }
-            self.session.log(format!("{} {}", if o.is_error { "✗" } else { "✓" }, self.summarize(c)));
-            let _ = tx.send(AgentEvent::ToolFinished { id: c.id.clone(), name: c.name.clone(), output: o.content.clone(), is_error: o.is_error, diff: o.diff.clone() });
+            self.session.log(format!("{} {}", if o.is_error { "[erro]" } else { "[ok]" }, self.summarize(c)));
+            let _ = tx.send(AgentEvent::ToolFinished {
+                id: c.id.clone(),
+                name: c.name.clone(),
+                output: o.content.clone(),
+                is_error: o.is_error,
+                diff: o.diff.clone(),
+            });
         }
         outputs
     }

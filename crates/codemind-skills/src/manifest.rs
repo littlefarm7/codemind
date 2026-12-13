@@ -57,7 +57,8 @@ impl SkillManifest {
                 continue;
             }
             let Some((k, v)) = t.split_once(':') else { continue };
-            let key = if indented { parent.as_ref().map(|p| format!("{p}.{}", k.trim())).unwrap_or_else(|| k.trim().to_string()) } else { k.trim().to_string() };
+            let key =
+                if indented { parent.as_ref().map(|p| format!("{p}.{}", k.trim())).unwrap_or_else(|| k.trim().to_string()) } else { k.trim().to_string() };
             if !indented {
                 parent = if v.trim().is_empty() { Some(k.trim().to_string()) } else { None };
             }

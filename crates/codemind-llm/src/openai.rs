@@ -4,8 +4,8 @@
 //! OpenRouter, Groq, LM Studio, vLLM and others.
 
 use crate::sse::sse_stream;
-use crate::{http_client, http_error, parse_arguments, EventStream, Provider};
 use crate::types::*;
+use crate::{http_client, http_error, parse_arguments, EventStream, Provider};
 use async_trait::async_trait;
 use futures::StreamExt;
 use serde_json::{json, Value};
@@ -20,12 +20,7 @@ pub struct OpenAiProvider {
 
 impl OpenAiProvider {
     pub fn new(name: &str, base_url: &str, api_key: Option<String>) -> Self {
-        Self {
-            name: name.to_string(),
-            base_url: base_url.trim_end_matches('/').to_string(),
-            api_key,
-            client: http_client(),
-        }
+        Self { name: name.to_string(), base_url: base_url.trim_end_matches('/').to_string(), api_key, client: http_client() }
     }
 
     fn req(&self, method: reqwest::Method, path: &str) -> reqwest::RequestBuilder {
@@ -141,11 +136,7 @@ fn flush_calls(calls: &mut BTreeMap<u64, PartialCall>, out: &mut Vec<StreamEvent
         if p.name.is_empty() {
             continue;
         }
-        out.push(StreamEvent::ToolCall(ToolCall {
-            id: if p.id.is_empty() { new_call_id() } else { p.id },
-            name: p.name,
-            arguments: parse_arguments(&p.args),
-        }));
+        out.push(StreamEvent::ToolCall(ToolCall { id: if p.id.is_empty() { new_call_id() } else { p.id }, name: p.name, arguments: parse_arguments(&p.args) }));
     }
 }
 
@@ -167,49 +158,46 @@ impl Provider for OpenAiProvider {
             return Err(http_error(resp).await);
         }
         let events = sse_stream(resp);
-        let s = futures::stream::unfold(
-            (Box::pin(events), BTreeMap::<u64, PartialCall>::new(), false),
-            |(mut events, mut calls, mut done)| async move {
-                if done {
-                    return None;
-                }
-                loop {
-                    match events.next().await {
-                        Some(Ok(ev)) => {
-                            if ev.data.trim() == "[DONE]" {
-                                let mut out = vec![];
-                                flush_calls(&mut calls, &mut out);
-                                done = true;
-                                return Some((Ok(out), (events, calls, done)));
-                            }
-                            let v: Value = match serde_json::from_str(&ev.data) {
-                                Ok(v) => v,
-                                Err(_) => continue,
-                            };
-                            if let Some(err) = v.get("error") {
-                                done = true;
-                                return Some((Err(anyhow::anyhow!("erro do provedor: {err}")), (events, calls, done)));
-                            }
-                            let mut out = vec![];
-                            handle_chunk(&v, &mut calls, &mut out);
-                            if !out.is_empty() {
-                                return Some((Ok(out), (events, calls, done)));
-                            }
-                        }
-                        Some(Err(e)) => {
-                            done = true;
-                            return Some((Err(e), (events, calls, done)));
-                        }
-                        None => {
+        let s = futures::stream::unfold((Box::pin(events), BTreeMap::<u64, PartialCall>::new(), false), |(mut events, mut calls, mut done)| async move {
+            if done {
+                return None;
+            }
+            loop {
+                match events.next().await {
+                    Some(Ok(ev)) => {
+                        if ev.data.trim() == "[DONE]" {
                             let mut out = vec![];
                             flush_calls(&mut calls, &mut out);
                             done = true;
                             return Some((Ok(out), (events, calls, done)));
                         }
+                        let v: Value = match serde_json::from_str(&ev.data) {
+                            Ok(v) => v,
+                            Err(_) => continue,
+                        };
+                        if let Some(err) = v.get("error") {
+                            done = true;
+                            return Some((Err(anyhow::anyhow!("erro do provedor: {err}")), (events, calls, done)));
+                        }
+                        let mut out = vec![];
+                        handle_chunk(&v, &mut calls, &mut out);
+                        if !out.is_empty() {
+                            return Some((Ok(out), (events, calls, done)));
+                        }
+                    }
+                    Some(Err(e)) => {
+                        done = true;
+                        return Some((Err(e), (events, calls, done)));
+                    }
+                    None => {
+                        let mut out = vec![];
+                        flush_calls(&mut calls, &mut out);
+                        done = true;
+                        return Some((Ok(out), (events, calls, done)));
                     }
                 }
-            },
-        )
+            }
+        })
         .flat_map(|r: anyhow::Result<Vec<StreamEvent>>| {
             futures::stream::iter(match r {
                 Ok(v) => v.into_iter().map(Ok).collect::<Vec<_>>(),
@@ -225,10 +213,7 @@ impl Provider for OpenAiProvider {
             return Err(http_error(resp).await);
         }
         let v: Value = resp.json().await?;
-        Ok(v["data"]
-            .as_array()
-            .map(|a| a.iter().filter_map(|m| m["id"].as_str().map(String::from)).collect())
-            .unwrap_or_default())
+        Ok(v["data"].as_array().map(|a| a.iter().filter_map(|m| m["id"].as_str().map(String::from)).collect()).unwrap_or_default())
     }
 }
 

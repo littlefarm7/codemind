@@ -22,7 +22,13 @@ impl Ollama {
     }
 
     pub async fn is_running(&self) -> bool {
-        crate::http().get(format!("{}/api/version", self.base)).timeout(std::time::Duration::from_secs(2)).send().await.map(|r| r.status().is_success()).unwrap_or(false)
+        crate::http()
+            .get(format!("{}/api/version", self.base))
+            .timeout(std::time::Duration::from_secs(2))
+            .send()
+            .await
+            .map(|r| r.status().is_success())
+            .unwrap_or(false)
     }
 
     pub async fn list(&self) -> anyhow::Result<Vec<OllamaModel>> {

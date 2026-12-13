@@ -4,9 +4,7 @@ use codemind_llm::{ChatRequest, Message, Provider, Role};
 
 /// Rough token estimate (≈4 characters per token, plus overhead).
 pub fn estimate_tokens(msgs: &[Message]) -> usize {
-    msgs.iter()
-        .map(|m| (m.content.len() + m.tool_calls.iter().map(|c| c.arguments.to_string().len() + c.name.len()).sum::<usize>()) / 4 + 6)
-        .sum()
+    msgs.iter().map(|m| (m.content.len() + m.tool_calls.iter().map(|c| c.arguments.to_string().len() + c.name.len()).sum::<usize>()) / 4 + 6).sum()
 }
 
 /// Index where the kept tail starts: a user message (not a tool result) such

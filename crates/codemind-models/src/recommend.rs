@@ -45,11 +45,7 @@ fn kv_guess(size: u64) -> u64 {
 pub fn plan(hw: &HardwareInfo, m: ModelShape, requested_ctx: u32) -> Plan {
     let kv = m.kv_per_token.unwrap_or_else(|| kv_guess(m.size));
     let layers = m.layers.unwrap_or(32).max(1);
-    let gpu_budget = if hw.has_unified_memory() {
-        hw.gpus.iter().map(|g| g.vram_total).max().unwrap_or(0)
-    } else {
-        hw.usable_vram().saturating_sub(500 * MB)
-    };
+    let gpu_budget = if hw.has_unified_memory() { hw.gpus.iter().map(|g| g.vram_total).max().unwrap_or(0) } else { hw.usable_vram().saturating_sub(500 * MB) };
     // Apple unified memory is shared: CPU budget is the same pool.
     let ram_budget = if hw.has_unified_memory() { 0 } else { hw.ram_available.max(hw.ram_total / 2).saturating_sub(OS_RESERVE) };
     let total_budget = gpu_budget + ram_budget;
@@ -57,11 +53,8 @@ pub fn plan(hw: &HardwareInfo, m: ModelShape, requested_ctx: u32) -> Plan {
     let need = |ctx: u32| m.size + kv * ctx as u64 + OVERHEAD;
     let mut notes = vec![];
 
-    let candidates: Vec<u32> = if requested_ctx > 0 {
-        vec![requested_ctx.min(max_ctx)]
-    } else {
-        [32768, 16384, 8192, 4096, 2048].into_iter().filter(|c| *c <= max_ctx).collect()
-    };
+    let candidates: Vec<u32> =
+        if requested_ctx > 0 { vec![requested_ctx.min(max_ctx)] } else { [32768, 16384, 8192, 4096, 2048].into_iter().filter(|c| *c <= max_ctx).collect() };
     let ctx = candidates.iter().copied().find(|c| need(*c) <= total_budget);
     let Some(ctx) = ctx else {
         notes.push(format!(
@@ -118,7 +111,7 @@ pub fn suggestions(hw: &HardwareInfo) -> Vec<(CatalogEntry, Plan)> {
             (e, p)
         })
         .collect();
-    v.sort_by(|a, b| b.0.approx_size.cmp(&a.0.approx_size));
+    v.sort_by_key(|e| std::cmp::Reverse(e.0.approx_size));
     v.into_iter().filter(|(_, p)| p.fit == Fit::Good).collect()
 }
 

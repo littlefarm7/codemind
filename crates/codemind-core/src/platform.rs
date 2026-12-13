@@ -27,10 +27,7 @@ pub fn current_os() -> Os {
 pub fn shell_command(command: &str) -> (String, Vec<String>) {
     if cfg!(windows) {
         // PowerShell is available on every supported Windows version.
-        (
-            "powershell.exe".into(),
-            vec!["-NoProfile".into(), "-NonInteractive".into(), "-Command".into(), command.into()],
-        )
+        ("powershell.exe".into(), vec!["-NoProfile".into(), "-NonInteractive".into(), "-Command".into(), command.into()])
     } else {
         let sh = std::env::var("SHELL").ok().filter(|s| s.ends_with("bash") || s.ends_with("zsh"));
         (sh.unwrap_or_else(|| "/bin/sh".into()), vec!["-c".into(), command.into()])

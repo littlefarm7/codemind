@@ -20,6 +20,18 @@ pub enum Risk {
     Critical,
 }
 
+impl Risk {
+    /// Short user-facing label (Portuguese).
+    pub fn label(self) -> &'static str {
+        match self {
+            Risk::Safe => "baixo",
+            Risk::Moderate => "moderado",
+            Risk::High => "alto",
+            Risk::Critical => "crítico",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RiskAssessment {
     pub risk: Risk,
@@ -84,15 +96,8 @@ impl PermissionPolicy {
                 return Decision::Deny;
             }
             // allow-list only lowers non-critical commands without shell chaining
-            if assessment.risk < Risk::Critical
-                && !has_shell_chaining(cmd)
-                && self.allow.iter().any(|r| r.is_match(cmd))
-            {
-                return if self.mode == PermissionMode::ReadOnly && assessment.risk > Risk::Safe {
-                    Decision::Deny
-                } else {
-                    Decision::Allow
-                };
+            if assessment.risk < Risk::Critical && !has_shell_chaining(cmd) && self.allow.iter().any(|r| r.is_match(cmd)) {
+                return if self.mode == PermissionMode::ReadOnly && assessment.risk > Risk::Safe { Decision::Deny } else { Decision::Allow };
             }
         }
         match (self.mode, assessment.risk) {
@@ -132,7 +137,10 @@ pub fn assess_command(cmd: &str) -> RiskAssessment {
     let high: &[(&str, &str)] = &[
         (r"\brm\b|\bdel\b|\bRemove-Item\b|\brmdir\b|\bunlink\b", "deletes files"),
         (r"\bgit\s+(push|reset\s+--hard|clean|checkout\s+--|rebase|commit|tag)\b", "changes git history or remote"),
-        (r"\b(npm|pnpm|yarn|pip|pip3|cargo|gem|go|apt|apt-get|dnf|pacman|brew|winget|choco)\s+(install|add|i|uninstall|remove)\b", "installs or removes packages"),
+        (
+            r"\b(npm|pnpm|yarn|pip|pip3|cargo|gem|go|apt|apt-get|dnf|pacman|brew|winget|choco)\s+(install|add|i|uninstall|remove)\b",
+            "installs or removes packages",
+        ),
         (r"\b(curl|wget|scp|rsync|ssh|ftp|nc|netcat)\b", "network access"),
         (r"\b(npm|cargo|twine|gem)\s+publish\b", "publishes a package"),
         (r"\bchmod\b|\bchown\b", "changes permissions"),

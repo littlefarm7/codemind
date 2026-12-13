@@ -55,9 +55,7 @@ impl SecretStore {
         }
         let cipher = ChaCha20Poly1305::new(Key::from_slice(&self.key()?));
         let (nonce, ct) = data.split_at(12);
-        let plain = cipher
-            .decrypt(Nonce::from_slice(nonce), ct)
-            .map_err(|_| anyhow::anyhow!("could not decrypt secret store (key changed?)"))?;
+        let plain = cipher.decrypt(Nonce::from_slice(nonce), ct).map_err(|_| anyhow::anyhow!("could not decrypt secret store (key changed?)"))?;
         Ok(serde_json::from_slice(&plain)?)
     }
 
@@ -65,9 +63,7 @@ impl SecretStore {
         let cipher = ChaCha20Poly1305::new(Key::from_slice(&self.key()?));
         let mut nonce = [0u8; 12];
         rand::thread_rng().fill_bytes(&mut nonce);
-        let ct = cipher
-            .encrypt(Nonce::from_slice(&nonce), serde_json::to_vec(map)?.as_ref())
-            .map_err(|_| anyhow::anyhow!("encryption failed"))?;
+        let ct = cipher.encrypt(Nonce::from_slice(&nonce), serde_json::to_vec(map)?.as_ref()).map_err(|_| anyhow::anyhow!("encryption failed"))?;
         let mut out = nonce.to_vec();
         out.extend(ct);
         let tmp = self.file.with_extension("tmp");

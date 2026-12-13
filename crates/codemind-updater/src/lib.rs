@@ -79,7 +79,9 @@ pub fn verify(public_b64: &str, data: &[u8], sig_b64: &str) -> anyhow::Result<()
     let b = base64::engine::general_purpose::STANDARD;
     let pk: [u8; 32] = b.decode(public_b64.trim())?.try_into().map_err(|_| anyhow::anyhow!("chave pública inválida"))?;
     let sig: [u8; 64] = b.decode(sig_b64.trim())?.try_into().map_err(|_| anyhow::anyhow!("assinatura inválida"))?;
-    VerifyingKey::from_bytes(&pk)?.verify(data, &Signature::from_bytes(&sig)).map_err(|_| anyhow::anyhow!("assinatura da atualização NÃO confere; atualização recusada"))
+    VerifyingKey::from_bytes(&pk)?
+        .verify(data, &Signature::from_bytes(&sig))
+        .map_err(|_| anyhow::anyhow!("assinatura da atualização NÃO confere; atualização recusada"))
 }
 
 // ----- checking -----
@@ -181,7 +183,13 @@ impl Updater {
     }
 
     /// Download the asset for this platform and verify its SHA-256.
-    pub async fn download(&self, m: &Manifest, verified: bool, dir: &Path, on: impl Fn(codemind_models::download::Progress) + Send) -> anyhow::Result<(PathBuf, PlatformAsset)> {
+    pub async fn download(
+        &self,
+        m: &Manifest,
+        verified: bool,
+        dir: &Path,
+        on: impl Fn(codemind_models::download::Progress) + Send,
+    ) -> anyhow::Result<(PathBuf, PlatformAsset)> {
         if !verified {
             anyhow::bail!("esta versão do CodeMind não tem chave de verificação de atualizações; baixe a nova versão manualmente pelo site do projeto");
         }

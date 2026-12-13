@@ -94,11 +94,7 @@ pub fn parse_release(v: &Value) -> Release {
 }
 
 pub async fn latest_release(api_base: &str) -> anyhow::Result<Release> {
-    let resp = crate::http()
-        .get(format!("{api_base}/repos/{REPO}/releases/latest"))
-        .header("Accept", "application/vnd.github+json")
-        .send()
-        .await?;
+    let resp = crate::http().get(format!("{api_base}/repos/{REPO}/releases/latest")).header("Accept", "application/vnd.github+json").send().await?;
     if !resp.status().is_success() {
         anyhow::bail!("não foi possível consultar a versão do llama.cpp: HTTP {}", resp.status());
     }
@@ -249,13 +245,22 @@ impl LlamaServer {
         let mut cmd = tokio::process::Command::new(bin);
         cmd.args(server_args(o, port)).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true);
         // Shared libraries ship next to the binary.
-        let var = if cfg!(target_os = "macos") { "DYLD_LIBRARY_PATH" } else if cfg!(windows) { "PATH" } else { "LD_LIBRARY_PATH" };
+        let var = if cfg!(target_os = "macos") {
+            "DYLD_LIBRARY_PATH"
+        } else if cfg!(windows) {
+            "PATH"
+        } else {
+            "LD_LIBRARY_PATH"
+        };
         let sep = if cfg!(windows) { ";" } else { ":" };
         let prev = std::env::var(var).unwrap_or_default();
         cmd.env(var, if prev.is_empty() { dir.display().to_string() } else { format!("{}{sep}{prev}", dir.display()) });
         let mut child = cmd.spawn().map_err(|e| anyhow::anyhow!("não foi possível iniciar {}: {e}", bin.display()))?;
         let log = Arc::new(Mutex::new(VecDeque::new()));
-        for stream in [child.stdout.take().map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Unpin + Send>), child.stderr.take().map(|s| Box::new(s) as _)].into_iter().flatten() {
+        for stream in [child.stdout.take().map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Unpin + Send>), child.stderr.take().map(|s| Box::new(s) as _)]
+            .into_iter()
+            .flatten()
+        {
             let log = log.clone();
             tokio::spawn(async move {
                 let mut lines = BufReader::new(stream).lines();

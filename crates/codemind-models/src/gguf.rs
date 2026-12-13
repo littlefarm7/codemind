@@ -13,7 +13,9 @@ pub enum MetaValue {
     Bool(bool),
     Str(String),
     /// Arrays are summarized by type and length (token lists can be huge).
-    Array { len: u64 },
+    Array {
+        len: u64,
+    },
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -114,7 +116,7 @@ impl<T: Read + Seek> R<T> {
         Some(match t {
             0 | 1 | 7 => 1,
             2 | 3 => 2,
-            4 | 5 | 6 => 4,
+            4..=6 => 4,
             10..=12 => 8,
             _ => return None,
         })

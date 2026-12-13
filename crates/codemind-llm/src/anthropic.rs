@@ -34,10 +34,7 @@ pub fn build_body(req: &ChatRequest) -> Value {
     for m in req.messages.iter().filter(|m| m.role != Role::System) {
         let (role, blocks) = match m.role {
             Role::User => ("user", vec![json!({"type":"text","text": m.content})]),
-            Role::Tool => (
-                "user",
-                vec![json!({"type":"tool_result","tool_use_id": m.tool_call_id,"content": m.content,"is_error": m.is_error})],
-            ),
+            Role::Tool => ("user", vec![json!({"type":"tool_result","tool_use_id": m.tool_call_id,"content": m.content,"is_error": m.is_error})]),
             _ => {
                 let mut b = vec![];
                 if !m.content.is_empty() {

@@ -27,6 +27,7 @@ pub struct McpToolDef {
     pub input_schema: Value,
 }
 
+#[allow(clippy::large_enum_variant)] // one value per connection
 enum Transport {
     Stdio {
         stdin: Mutex<tokio::process::ChildStdin>,
@@ -112,7 +113,8 @@ impl McpClient {
                 }
             }
             Transport::Http { url, client, session } => {
-                let mut req = client.post(url).header("Accept", "application/json, text/event-stream").header("MCP-Protocol-Version", PROTOCOL_VERSION).json(&msg);
+                let mut req =
+                    client.post(url).header("Accept", "application/json, text/event-stream").header("MCP-Protocol-Version", PROTOCOL_VERSION).json(&msg);
                 if let Some(s) = session.lock().unwrap().clone() {
                     req = req.header("Mcp-Session-Id", s);
                 }

@@ -47,14 +47,12 @@ impl Session {
         while i < self.messages.len() {
             if self.messages[i].role == Role::Assistant && !self.messages[i].tool_calls.is_empty() {
                 let calls = self.messages[i].tool_calls.clone();
-                let mut j = i + 1;
-                for c in calls {
+                for (j, c) in (i + 1..).zip(calls) {
                     let answered = self.messages[i + 1..].iter().take_while(|m| m.role == Role::Tool).any(|m| m.tool_call_id.as_deref() == Some(&c.id));
                     if !answered {
                         self.messages.insert(j, Message::tool_result(&c, "[interrompido antes de terminar]", true));
                         changed = true;
                     }
-                    j += 1;
                 }
             }
             i += 1;

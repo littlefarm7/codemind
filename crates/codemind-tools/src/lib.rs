@@ -37,13 +37,7 @@ pub struct ToolContext {
 
 impl ToolContext {
     pub fn new(root: impl Into<PathBuf>, checkpoints: Arc<CheckpointStore>) -> Self {
-        Self {
-            root: normalize(&root.into()),
-            checkpoints,
-            tasks: Arc::new(Mutex::new(TaskList::default())),
-            output: None,
-            checkpoint_id: "default".into(),
-        }
+        Self { root: normalize(&root.into()), checkpoints, tasks: Arc::new(Mutex::new(TaskList::default())), output: None, checkpoint_id: "default".into() }
     }
 
     /// Resolve a user/model-supplied path against the project root.

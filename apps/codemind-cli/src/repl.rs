@@ -28,7 +28,7 @@ fn ask_permission(tool: &str, summary: &str, risk: Risk, reasons: &[String], aut
         Risk::High => YELLOW,
         _ => CYAN,
     };
-    println!("\n{color}{BOLD}Permissão necessária{RESET} ({tool}, risco {risk:?}): {summary}");
+    println!("\n{color}{BOLD}Permissão necessária{RESET} ({tool}, risco {}): {summary}", risk.label());
     for r in reasons {
         println!("  {DIM}• {r}{RESET}");
     }
@@ -213,7 +213,11 @@ pub async fn chat(app: App, root: PathBuf, resume: Option<String>) -> anyhow::Re
                     let cp = app.checkpoints.list().last().map(|c| c.id.clone()).or(last_checkpoint.clone());
                     match cp {
                         Some(id) => match app.checkpoints.revert(&id) {
-                            Ok(files) => println!("Restaurados {} arquivo(s): {}", files.len(), files.iter().map(|f| agent.ctx.display(f)).collect::<Vec<_>>().join(", ")),
+                            Ok(files) => println!(
+                                "Restaurados {} arquivo(s): {}",
+                                files.len(),
+                                files.iter().map(|f| agent.ctx.display(f)).collect::<Vec<_>>().join(", ")
+                            ),
                             Err(e) => println!("{RED}{e}{RESET}"),
                         },
                         None => println!("Nada para desfazer."),
@@ -233,7 +237,11 @@ pub async fn chat(app: App, root: PathBuf, resume: Option<String>) -> anyhow::Re
                     Ok(s) => {
                         let interrupted = s.in_progress;
                         agent.load_session(s);
-                        println!("Retomada: {}{}", agent.session.title, if interrupted { " — estava interrompida; digite \"continue\" para prosseguir" } else { "" });
+                        println!(
+                            "Retomada: {}{}",
+                            agent.session.title,
+                            if interrupted { " — estava interrompida; digite \"continue\" para prosseguir" } else { "" }
+                        );
                     }
                     Err(e) => println!("{RED}{e}{RESET}"),
                 },

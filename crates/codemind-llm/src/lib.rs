@@ -36,11 +36,7 @@ pub trait Provider: Send + Sync {
 }
 
 pub(crate) fn http_client() -> reqwest::Client {
-    reqwest::Client::builder()
-        .user_agent(codemind_core::user_agent())
-        .connect_timeout(std::time::Duration::from_secs(15))
-        .build()
-        .expect("http client")
+    reqwest::Client::builder().user_agent(codemind_core::user_agent()).connect_timeout(std::time::Duration::from_secs(15)).build().expect("http client")
 }
 
 /// Build a provider from configuration and an optional API key.
@@ -87,10 +83,8 @@ pub(crate) mod testserver {
                 req.extend_from_slice(&buf[..n]);
                 let s = String::from_utf8_lossy(&req);
                 if let Some(i) = s.find("\r\n\r\n") {
-                    let len = s[..i]
-                        .lines()
-                        .find_map(|l| l.to_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap()))
-                        .unwrap_or(0);
+                    let len =
+                        s[..i].lines().find_map(|l| l.to_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap())).unwrap_or(0);
                     if req.len() >= i + 4 + len {
                         break;
                     }

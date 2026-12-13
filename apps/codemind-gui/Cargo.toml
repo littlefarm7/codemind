@@ -1,0 +1,24 @@
+[package]
+name = "codemind-gui"
+description = "CodeMind desktop application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "codemind-gui"
+path = "src/main.rs"
+
+[dependencies]
+codemind-app.workspace = true
+codemind-updater.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde_json.workspace = true
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui_extras = { version = "0.33", default-features = false }
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+ignore.workspace = true

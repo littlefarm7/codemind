@@ -64,11 +64,7 @@ pub async fn gguf_files_at(base: &str, repo: &str) -> anyhow::Result<Vec<HfFile>
             if !path.to_lowercase().ends_with(".gguf") {
                 return None;
             }
-            Some(HfFile {
-                size: f["lfs"]["size"].as_u64().or(f["size"].as_u64()).unwrap_or(0),
-                sha256: f["lfs"]["oid"].as_str().map(String::from),
-                path,
-            })
+            Some(HfFile { size: f["lfs"]["size"].as_u64().or(f["size"].as_u64()).unwrap_or(0), sha256: f["lfs"]["oid"].as_str().map(String::from), path })
         })
         .collect();
     files.sort_by_key(|f| f.size);
@@ -86,7 +82,10 @@ pub fn file_url(repo: &str, file: &str) -> String {
 /// Guess the quantization label from a file name, e.g. `Q4_K_M`.
 pub fn quant_from_name(name: &str) -> Option<String> {
     let up = name.to_uppercase();
-    let re = ["IQ1_S", "IQ2_XXS", "IQ2_XS", "IQ2_M", "IQ3_XXS", "IQ3_S", "IQ3_M", "IQ4_XS", "IQ4_NL", "Q2_K", "Q3_K_S", "Q3_K_M", "Q3_K_L", "Q4_0", "Q4_1", "Q4_K_S", "Q4_K_M", "Q5_0", "Q5_1", "Q5_K_S", "Q5_K_M", "Q6_K", "Q8_0", "BF16", "F16", "F32"];
+    let re = [
+        "IQ1_S", "IQ2_XXS", "IQ2_XS", "IQ2_M", "IQ3_XXS", "IQ3_S", "IQ3_M", "IQ4_XS", "IQ4_NL", "Q2_K", "Q3_K_S", "Q3_K_M", "Q3_K_L", "Q4_0", "Q4_1", "Q4_K_S",
+        "Q4_K_M", "Q5_0", "Q5_1", "Q5_K_S", "Q5_K_M", "Q6_K", "Q8_0", "BF16", "F16", "F32",
+    ];
     re.iter().filter(|q| up.contains(*q)).max_by_key(|q| q.len()).map(|q| q.to_string())
 }
 

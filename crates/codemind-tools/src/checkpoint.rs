@@ -42,10 +42,7 @@ impl CheckpointStore {
     pub fn begin(&self, id: &str, label: &str) {
         let mut m = self.inner.lock().unwrap();
         if !m.contains_key(id) {
-            m.insert(
-                id.to_string(),
-                Checkpoint { id: id.into(), label: label.into(), created: chrono::Local::now().to_rfc3339(), files: vec![] },
-            );
+            m.insert(id.to_string(), Checkpoint { id: id.into(), label: label.into(), created: chrono::Local::now().to_rfc3339(), files: vec![] });
             self.order.lock().unwrap().push(id.to_string());
         }
     }

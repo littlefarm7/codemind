@@ -20,22 +20,13 @@ impl AppPaths {
         if let Ok(home) = std::env::var("CODEMIND_HOME") {
             return Ok(Self::rooted(Path::new(&home)));
         }
-        let dirs = directories::ProjectDirs::from("dev", "CodeMind", "codemind")
-            .ok_or_else(|| anyhow::anyhow!("could not determine a home directory"))?;
-        Ok(Self {
-            config_dir: dirs.config_dir().to_path_buf(),
-            data_dir: dirs.data_dir().to_path_buf(),
-            cache_dir: dirs.cache_dir().to_path_buf(),
-        })
+        let dirs = directories::ProjectDirs::from("dev", "CodeMind", "codemind").ok_or_else(|| anyhow::anyhow!("could not determine a home directory"))?;
+        Ok(Self { config_dir: dirs.config_dir().to_path_buf(), data_dir: dirs.data_dir().to_path_buf(), cache_dir: dirs.cache_dir().to_path_buf() })
     }
 
     /// All directories under a single root.
     pub fn rooted(root: &Path) -> Self {
-        Self {
-            config_dir: root.join("config"),
-            data_dir: root.join("data"),
-            cache_dir: root.join("cache"),
-        }
+        Self { config_dir: root.join("config"), data_dir: root.join("data"), cache_dir: root.join("cache") }
     }
 
     pub fn settings_file(&self) -> PathBuf {
@@ -68,15 +59,7 @@ impl AppPaths {
 
     /// Create every directory (idempotent).
     pub fn ensure(&self) -> std::io::Result<()> {
-        for d in [
-            &self.config_dir,
-            &self.data_dir,
-            &self.cache_dir,
-            &self.sessions_dir(),
-            &self.skills_dir(),
-            &self.runtimes_dir(),
-            &self.checkpoints_dir(),
-        ] {
+        for d in [&self.config_dir, &self.data_dir, &self.cache_dir, &self.sessions_dir(), &self.skills_dir(), &self.runtimes_dir(), &self.checkpoints_dir()] {
             std::fs::create_dir_all(d)?;
         }
         Ok(())

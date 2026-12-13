@@ -98,8 +98,7 @@ impl Tool for WriteFile {
         tokio::fs::write(&path, content).await?;
         let rel = ctx.display(&path);
         let (a, d) = diff::stats(&old, content);
-        Ok(ToolOutput::ok(format!("Arquivo {rel} escrito ({} linhas, +{a} -{d}).", content.lines().count()))
-            .with_diff(diff::unified(&rel, &old, content)))
+        Ok(ToolOutput::ok(format!("Arquivo {rel} escrito ({} linhas, +{a} -{d}).", content.lines().count())).with_diff(diff::unified(&rel, &old, content)))
     }
 }
 
@@ -151,9 +150,7 @@ impl Tool for EditFile {
             )));
         }
         if count > 1 && !all {
-            return Ok(ToolOutput::err(format!(
-                "old_string aparece {count} vezes em {rel}. Inclua mais contexto para torná-lo único ou use replace_all."
-            )));
+            return Ok(ToolOutput::err(format!("old_string aparece {count} vezes em {rel}. Inclua mais contexto para torná-lo único ou use replace_all.")));
         }
         let mut new_text = if all { text_norm.replace(old_s, new_s) } else { text_norm.replacen(old_s, new_s, 1) };
         if crlf {

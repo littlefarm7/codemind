@@ -14,11 +14,7 @@ pub use hardware::{HardwareInfo, SystemMonitor};
 pub use registry::{LocalModel, ModelRegistry};
 
 pub(crate) fn http() -> reqwest::Client {
-    reqwest::Client::builder()
-        .user_agent(codemind_core::user_agent())
-        .connect_timeout(std::time::Duration::from_secs(20))
-        .build()
-        .expect("http client")
+    reqwest::Client::builder().user_agent(codemind_core::user_agent()).connect_timeout(std::time::Duration::from_secs(20)).build().expect("http client")
 }
 
 /// Human-readable byte size.

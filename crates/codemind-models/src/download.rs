@@ -69,11 +69,7 @@ pub async fn download(
     let start = if resumed { existing } else { 0 };
     let total = resp.content_length().map(|l| l + start);
     if status != reqwest::StatusCode::RANGE_NOT_SATISFIABLE {
-        let mut file = if resumed {
-            tokio::fs::OpenOptions::new().append(true).open(&part).await?
-        } else {
-            tokio::fs::File::create(&part).await?
-        };
+        let mut file = if resumed { tokio::fs::OpenOptions::new().append(true).open(&part).await? } else { tokio::fs::File::create(&part).await? };
         let mut done = start;
         let mut stream = resp.bytes_stream();
         let t0 = std::time::Instant::now();

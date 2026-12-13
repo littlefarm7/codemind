@@ -80,9 +80,12 @@ mod tests {
     #[tokio::test]
     async fn block_and_match() {
         let d = tempfile::tempdir().unwrap();
-        let h = Hooks::new(vec![
-            HookConfig { event: "pre_tool_use".into(), matcher: Some("^run_command$".into()), command: "grep -q 'rm' && { echo proibido >&2; exit 2; } || exit 0".into(), timeout_secs: 5 },
-        ]);
+        let h = Hooks::new(vec![HookConfig {
+            event: "pre_tool_use".into(),
+            matcher: Some("^run_command$".into()),
+            command: "grep -q 'rm' && { echo proibido >&2; exit 2; } || exit 0".into(),
+            timeout_secs: 5,
+        }]);
         let p = serde_json::json!({"tool_input": {"command": "rm x"}});
         assert_eq!(h.run("pre_tool_use", Some("run_command"), &p, d.path()).await, HookOutcome::Block("proibido".into()));
         assert_eq!(h.run("pre_tool_use", Some("read_file"), &p, d.path()).await, HookOutcome::Continue);

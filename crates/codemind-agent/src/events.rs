@@ -23,22 +23,43 @@ pub struct PermissionRequest {
 
 #[derive(Debug)]
 pub enum AgentEvent {
-    TurnStarted { checkpoint_id: String },
+    TurnStarted {
+        checkpoint_id: String,
+    },
     TextDelta(String),
     ReasoningDelta(String),
     /// A complete assistant message for this step.
     AssistantMessage(String),
-    ToolStarted { id: String, name: String, summary: String },
-    ToolOutputLine { id: String, line: String },
-    ToolFinished { id: String, name: String, output: String, is_error: bool, diff: Option<String> },
+    ToolStarted {
+        id: String,
+        name: String,
+        summary: String,
+    },
+    ToolOutputLine {
+        id: String,
+        line: String,
+    },
+    ToolFinished {
+        id: String,
+        name: String,
+        output: String,
+        is_error: bool,
+        diff: Option<String>,
+    },
     Permission(PermissionRequest),
     TasksUpdated(TaskList),
     Usage(Usage),
     Status(String),
     /// Event from a subagent (boxed to keep the enum small).
-    Subagent { name: String, event: Box<AgentEvent> },
+    Subagent {
+        name: String,
+        event: Box<AgentEvent>,
+    },
     Error(String),
-    Finished { steps: u32, reason: String },
+    Finished {
+        steps: u32,
+        reason: String,
+    },
 }
 
 pub type EventSender = tokio::sync::mpsc::UnboundedSender<AgentEvent>;

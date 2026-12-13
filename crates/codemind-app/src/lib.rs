@@ -110,9 +110,10 @@ impl App {
     /// Start (or reuse) the local llama.cpp server for `model_file`.
     pub async fn ensure_local_server(&self, model_file: &str) -> anyhow::Result<(String, Plan)> {
         let reg = self.registry()?;
-        let m = reg.get(model_file).cloned().ok_or_else(|| {
-            anyhow::anyhow!("modelo local \"{model_file}\" não encontrado. Baixe ou importe um modelo no Gerenciador de Modelos.")
-        })?;
+        let m = reg
+            .get(model_file)
+            .cloned()
+            .ok_or_else(|| anyhow::anyhow!("modelo local \"{model_file}\" não encontrado. Baixe ou importe um modelo no Gerenciador de Modelos."))?;
         let p = self.plan_for(&m);
         if p.fit == Fit::TooLarge {
             anyhow::bail!("O modelo {} não cabe na memória deste computador. {}", m.title(), p.notes.join(" "));
@@ -126,9 +127,9 @@ impl App {
         if let Some(old) = guard.take() {
             old.stop().await;
         }
-        let bin = self.llama_server_path().ok_or_else(|| {
-            anyhow::anyhow!("o runtime llama.cpp não está instalado. Instale-o em Modelos → Runtime (ou `codemind runtime install`).")
-        })?;
+        let bin = self
+            .llama_server_path()
+            .ok_or_else(|| anyhow::anyhow!("o runtime llama.cpp não está instalado. Instale-o em Modelos → Runtime (ou `codemind runtime install`)."))?;
         let opts = ServerOptions { model: m.path.clone(), context: p.context, gpu_layers: p.gpu_layers, threads: p.threads, port: None, extra_args: vec![] };
         let mut s = LlamaServer::start(&bin, &opts).await?;
         // Large models can take a while to load from disk.
@@ -158,7 +159,11 @@ impl App {
         match cfg.kind {
             ProviderKind::LlamaCpp => {
                 let model = if cfg.model.is_empty() {
-                    self.registry()?.models.first().map(|m| m.file.clone()).ok_or_else(|| anyhow::anyhow!("nenhum modelo local instalado. Baixe um modelo no Gerenciador de Modelos."))?
+                    self.registry()?
+                        .models
+                        .first()
+                        .map(|m| m.file.clone())
+                        .ok_or_else(|| anyhow::anyhow!("nenhum modelo local instalado. Baixe um modelo no Gerenciador de Modelos."))?
                 } else {
                     cfg.model.clone()
                 };
@@ -282,7 +287,11 @@ mod tests {
     fn custom_commands() {
         let d = tempfile::tempdir().unwrap();
         let app = App::with_paths(AppPaths::rooted(d.path())).unwrap();
-        app.settings.write().unwrap().commands.push(codemind_core::config::CustomCommand { name: "review".into(), description: "".into(), prompt: "Revise $ARGUMENTS".into() });
+        app.settings.write().unwrap().commands.push(codemind_core::config::CustomCommand {
+            name: "review".into(),
+            description: "".into(),
+            prompt: "Revise $ARGUMENTS".into(),
+        });
         assert_eq!(app.expand_command("/review src/main.rs").unwrap(), "Revise src/main.rs");
         assert!(app.expand_command("/nope").is_none());
     }

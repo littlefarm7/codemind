@@ -10,6 +10,7 @@
 pub mod manifest;
 pub mod security;
 pub mod tool;
+pub use zip;
 
 pub use manifest::SkillManifest;
 pub use security::{scan, SecurityLevel, SecurityReport};
@@ -85,7 +86,8 @@ pub fn find_skill_dirs(root: &Path) -> Vec<PathBuf> {
             return;
         }
         if let Ok(rd) = std::fs::read_dir(d) {
-            let mut v: Vec<_> = rd.flatten().filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false) && e.file_name() != ".git").map(|e| e.path()).collect();
+            let mut v: Vec<_> =
+                rd.flatten().filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false) && e.file_name() != ".git").map(|e| e.path()).collect();
             v.sort();
             for p in v {
                 walk(&p, depth - 1, out);
@@ -259,7 +261,9 @@ impl SkillManager {
         if en.is_empty() {
             return None;
         }
-        let mut s = String::from("# Skills disponíveis\nQuando uma skill for relevante para o pedido, carregue suas instruções com a ferramenta `skill` antes de agir.\n");
+        let mut s = String::from(
+            "# Skills disponíveis\nQuando uma skill for relevante para o pedido, carregue suas instruções com a ferramenta `skill` antes de agir.\n",
+        );
         for k in en {
             s.push_str(&format!("- {}: {}\n", k.manifest.name, k.manifest.description));
         }

@@ -110,17 +110,34 @@ enum RuntimeCmd {
 enum ProvidersCmd {
     List,
     /// Define o provedor ativo
-    Use { id: String },
+    Use {
+        id: String,
+    },
     /// Salva a chave de API (lida do terminal, cifrada em disco)
-    SetKey { id: String },
+    SetKey {
+        id: String,
+    },
     /// Define o modelo de um provedor
-    SetModel { id: String, model: String },
+    SetModel {
+        id: String,
+        model: String,
+    },
     /// Define a URL base de um provedor
-    SetUrl { id: String, url: String },
+    SetUrl {
+        id: String,
+        url: String,
+    },
     /// Adiciona um provedor compatível com OpenAI
-    Add { id: String, name: String, url: String, model: String },
+    Add {
+        id: String,
+        name: String,
+        url: String,
+        model: String,
+    },
     /// Lista modelos do provedor (testa a conexão)
-    Test { id: Option<String> },
+    Test {
+        id: Option<String>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -133,15 +150,23 @@ enum SkillsCmd {
         accept_risk: bool,
     },
     /// Mostra instruções e relatório de segurança
-    Show { name: String },
-    Enable { name: String },
-    Disable { name: String },
+    Show {
+        name: String,
+    },
+    Enable {
+        name: String,
+    },
+    Disable {
+        name: String,
+    },
     Update {
         name: String,
         #[arg(long)]
         accept_risk: bool,
     },
-    Rm { name: String },
+    Rm {
+        name: String,
+    },
 }
 
 #[derive(Subcommand)]
@@ -240,7 +265,14 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             match cmd {
                 SessionsCmd::List => {
                     for s in app.sessions.list() {
-                        println!("{}  {}  {}{}  ({})", s.id, &s.updated.get(..16).unwrap_or(""), s.title, if s.in_progress { " [interrompida]" } else { "" }, s.project_root.display());
+                        println!(
+                            "{}  {}  {}{}  ({})",
+                            s.id,
+                            s.updated.get(..16).unwrap_or(""),
+                            s.title,
+                            if s.in_progress { " [interrompida]" } else { "" },
+                            s.project_root.display()
+                        );
                     }
                 }
                 SessionsCmd::Rm { id } => app.sessions.delete(&id)?,
@@ -276,7 +308,11 @@ async fn models(app: &mut App, cmd: ModelsCmd) -> anyhow::Result<()> {
         }
         ModelsCmd::Catalog => {
             for e in catalog::catalog() {
-                let p = recommend::plan(&app.hw, recommend::ModelShape { size: e.approx_size, kv_per_token: None, layers: None, train_context: Some(e.context as u64) }, 0);
+                let p = recommend::plan(
+                    &app.hw,
+                    recommend::ModelShape { size: e.approx_size, kv_per_token: None, layers: None, train_context: Some(e.context as u64) },
+                    0,
+                );
                 let tag = match p.fit {
                     recommend::Fit::Good => format!("{}adequado{}", ui::GREEN, ui::RESET),
                     recommend::Fit::Tight => format!("{}no limite{}", ui::YELLOW, ui::RESET),
@@ -313,7 +349,14 @@ async fn models(app: &mut App, cmd: ModelsCmd) -> anyhow::Result<()> {
             }
             let dest = reg.dir.join(file.rsplit('/').next().unwrap_or(&file));
             println!("Baixando {file} ({}) de {repo}…", human_size(info.size));
-            codemind_app::codemind_models::download::download(&hf::file_url(&repo, &file), &dest, info.sha256.as_deref(), |p| ui::progress(&file, &p), Default::default()).await?;
+            codemind_app::codemind_models::download::download(
+                &hf::file_url(&repo, &file),
+                &dest,
+                info.sha256.as_deref(),
+                |p| ui::progress(&file, &p),
+                Default::default(),
+            )
+            .await?;
             let mut reg = app.registry()?;
             let m = reg.add_downloaded(&dest, Some(repo), info.sha256.clone())?;
             println!("\nPronto: {} (SHA-256 verificado: {})", m.file, if info.sha256.is_some() { "sim" } else { "não disponível" });
@@ -360,7 +403,15 @@ async fn providers(app: &mut App, cmd: ProvidersCmd) -> anyhow::Result<()> {
             let settings = app.settings();
             for p in &settings.providers {
                 let key = if p.kind.is_local() { "-".to_string() } else { app.secrets.api_key(&p.id).map(|k| mask(&k)).unwrap_or_else(|| "sem chave".into()) };
-                println!("{} {:<12} {:<22} {:<40} {:<30} {}", if p.id == settings.active_provider { "*" } else { " " }, p.id, p.kind.label(), p.base_url, p.model, key);
+                println!(
+                    "{} {:<12} {:<22} {:<40} {:<30} {}",
+                    if p.id == settings.active_provider { "*" } else { " " },
+                    p.id,
+                    p.kind.label(),
+                    p.base_url,
+                    p.model,
+                    key
+                );
             }
         }
         ProvidersCmd::Use { id } => {
@@ -471,7 +522,13 @@ async fn update(app: &App, cmd: UpdateCmd) -> anyhow::Result<()> {
     let u = Updater::default();
     match cmd {
         UpdateCmd::Check => match u.check().await? {
-            Some((m, verified)) => println!("Nova versão: {} (atual {}). Assinatura verificada: {}\n{}", m.version, codemind_app::codemind_core::VERSION, if verified { "sim" } else { "não (build sem chave)" }, m.notes),
+            Some((m, verified)) => println!(
+                "Nova versão: {} (atual {}). Assinatura verificada: {}\n{}",
+                m.version,
+                codemind_app::codemind_core::VERSION,
+                if verified { "sim" } else { "não (build sem chave)" },
+                m.notes
+            ),
             None => println!("Você está na versão mais recente ({}).", codemind_app::codemind_core::VERSION),
         },
         UpdateCmd::History => {
@@ -490,7 +547,9 @@ async fn update(app: &App, cmd: UpdateCmd) -> anyhow::Result<()> {
         }
         UpdateCmd::Keygen => {
             let (sk, pk) = generate_keypair();
-            println!("Chave pública (CODEMIND_UPDATE_PUBKEY no build):\n{pk}\n\nChave privada (guarde em segredo, ex.: secret do CI CODEMIND_SIGNING_KEY):\n{sk}");
+            println!(
+                "Chave pública (CODEMIND_UPDATE_PUBKEY no build):\n{pk}\n\nChave privada (guarde em segredo, ex.: secret do CI CODEMIND_SIGNING_KEY):\n{sk}"
+            );
         }
         UpdateCmd::Sign { file } => {
             let sk = std::env::var("CODEMIND_SIGNING_KEY").map_err(|_| anyhow::anyhow!("defina CODEMIND_SIGNING_KEY"))?;

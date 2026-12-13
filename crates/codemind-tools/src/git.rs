@@ -20,7 +20,8 @@ fn quote(a: &str) -> String {
 
 fn build(args: &Value) -> anyhow::Result<(String, String)> {
     let sub = arg_str(args, "subcommand")?.trim().to_string();
-    let extra: Vec<String> = args.get("args").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default();
+    let extra: Vec<String> =
+        args.get("args").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect()).unwrap_or_default();
     let mut cmd = format!("git --no-pager {sub}");
     for a in &extra {
         cmd.push(' ');
@@ -48,11 +49,16 @@ impl Tool for Git {
         if READ.iter().any(|r| sub == *r || sub.starts_with(&format!("{r} "))) && !cmd.contains(" -D") && !cmd.contains(" -d") {
             return RiskAssessment::new(Risk::Safe);
         }
-        let plain = format!("git {sub} {}", args.get("args").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default());
+        let plain = format!(
+            "git {sub} {}",
+            args.get("args").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default()
+        );
         let mut a = codemind_core::permissions::assess_command(plain.trim());
         match sub.split_whitespace().next().unwrap_or("") {
             "add" | "stash" | "switch" | "restore" => a.raise(Risk::Moderate, "altera a árvore de trabalho"),
-            "commit" | "merge" | "cherry-pick" | "tag" | "checkout" | "rebase" | "reset" | "clean" => a.raise(Risk::High, "altera o histórico ou descarta mudanças"),
+            "commit" | "merge" | "cherry-pick" | "tag" | "checkout" | "rebase" | "reset" | "clean" => {
+                a.raise(Risk::High, "altera o histórico ou descarta mudanças")
+            }
             "push" | "fetch" | "pull" | "clone" => a.raise(Risk::High, "acessa repositório remoto"),
             _ => a.raise(Risk::High, "subcomando git não classificado"),
         }

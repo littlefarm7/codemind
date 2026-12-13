@@ -117,7 +117,7 @@ pub fn to_prompted_messages(msgs: &[Message]) -> Vec<Message> {
                 // Merge consecutive results into one user message.
                 if let Some(last) = out.last_mut() {
                     if last.role == Role::User && last.content.starts_with("<tool_result") {
-                        last.content.push_str("\n");
+                        last.content.push('\n');
                         last.content.push_str(&block);
                         continue;
                     }

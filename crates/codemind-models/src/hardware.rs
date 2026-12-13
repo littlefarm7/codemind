@@ -78,7 +78,11 @@ impl HardwareInfo {
     /// Recommended llama.cpp thread count: physical cores, leaving one free on big CPUs.
     pub fn recommended_threads(&self) -> u32 {
         let p = self.cores_physical as u32;
-        if p > 4 { p - 1 } else { p.max(1) }
+        if p > 4 {
+            p - 1
+        } else {
+            p.max(1)
+        }
     }
 }
 
@@ -154,15 +158,20 @@ fn detect_platform_gpus(cpu_name: &str, ram_total: u64) -> Vec<Gpu> {
     }
     #[cfg(target_os = "windows")]
     {
-        if let Some(t) = run(
-            "powershell.exe",
-            &["-NoProfile", "-Command", "Get-CimInstance Win32_VideoController | ForEach-Object { \"$($_.Name)|$($_.AdapterRAM)\" }"],
-        ) {
+        if let Some(t) =
+            run("powershell.exe", &["-NoProfile", "-Command", "Get-CimInstance Win32_VideoController | ForEach-Object { \"$($_.Name)|$($_.AdapterRAM)\" }"])
+        {
             for l in t.lines() {
                 if let Some((n, r)) = l.split_once('|') {
                     let ram: u64 = r.trim().parse().unwrap_or(0);
                     let lower = n.to_lowercase();
-                    let vendor = if lower.contains("amd") || lower.contains("radeon") { "AMD" } else if lower.contains("intel") { "Intel" } else { "Other" };
+                    let vendor = if lower.contains("amd") || lower.contains("radeon") {
+                        "AMD"
+                    } else if lower.contains("intel") {
+                        "Intel"
+                    } else {
+                        "Other"
+                    };
                     if ram >= 1024 * 1024 * 1024 {
                         // AdapterRAM is capped at 4 GB by WMI; treat as lower bound.
                         v.push(Gpu { name: n.trim().into(), vendor: vendor.into(), vram_total: ram, backend: GpuBackend::Vulkan, unified: false });
@@ -207,12 +216,8 @@ impl SystemMonitor {
     pub fn sample(&mut self) -> Usage {
         self.sys.refresh_cpu_usage();
         self.sys.refresh_memory();
-        let mut u = Usage {
-            cpu_percent: self.sys.global_cpu_usage(),
-            ram_used: self.sys.used_memory(),
-            ram_total: self.sys.total_memory(),
-            ..Default::default()
-        };
+        let mut u =
+            Usage { cpu_percent: self.sys.global_cpu_usage(), ram_used: self.sys.used_memory(), ram_total: self.sys.total_memory(), ..Default::default() };
         if self.nvidia {
             if let Some(t) = run("nvidia-smi", &["--query-gpu=utilization.gpu,memory.used", "--format=csv,noheader,nounits"]) {
                 if let Some(l) = t.lines().next() {

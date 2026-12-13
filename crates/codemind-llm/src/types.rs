@@ -93,7 +93,9 @@ pub enum StreamEvent {
     /// A complete tool call (providers accumulate partial arguments internally).
     ToolCall(ToolCall),
     Usage(Usage),
-    Done { stop_reason: Option<String> },
+    Done {
+        stop_reason: Option<String>,
+    },
 }
 
 /// Fully collected response.
