@@ -191,6 +191,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "codemind-agent"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "codemind-core",
+ "codemind-llm",
+ "codemind-tools",
+ "futures",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "codemind-core"
 version = "0.1.0"
 dependencies = [
