@@ -1,0 +1,23 @@
+[package]
+name = "codemind-app"
+description = "Application services shared by the CodeMind CLI and GUI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+codemind-core.workspace = true
+codemind-llm.workspace = true
+codemind-tools.workspace = true
+codemind-agent.workspace = true
+codemind-models.workspace = true
+codemind-skills.workspace = true
+codemind-mcp.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

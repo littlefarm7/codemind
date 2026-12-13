@@ -233,6 +233,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "codemind-app"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "codemind-agent",
+ "codemind-core",
+ "codemind-llm",
+ "codemind-mcp",
+ "codemind-models",
+ "codemind-skills",
+ "codemind-tools",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "codemind-core"
 version = "0.1.0"
 dependencies = [

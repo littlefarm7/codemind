@@ -19,6 +19,7 @@ codemind-models = { path = "crates/codemind-models" }
 codemind-skills = { path = "crates/codemind-skills" }
 codemind-mcp = { path = "crates/codemind-mcp" }
 codemind-updater = { path = "crates/codemind-updater" }
+codemind-app = { path = "crates/codemind-app" }
 
 anyhow = "1"
 thiserror = "2"
