@@ -28,7 +28,9 @@ exec "$HERE/usr/bin/codemind-gui" "$@"
 RUN
 chmod +x "$APPDIR/AppRun"
 
-TOOL="$OUT/appimagetool-$ARCH.AppImage"
+# Kept outside the output folder so the tool is not published with the packages.
+TOOL_DIR="${CARGO_TARGET_DIR:-target}/appimage-tools"; mkdir -p "$TOOL_DIR"
+TOOL="$TOOL_DIR/appimagetool-$ARCH.AppImage"
 if [ ! -x "$TOOL" ]; then
   curl -fsSL -o "$TOOL" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"
   chmod +x "$TOOL"
