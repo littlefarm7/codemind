@@ -118,7 +118,7 @@ pub enum InstallMethod {
 
 pub fn install_method() -> InstallMethod {
     if codemind_core::platform::is_flatpak() {
-        return InstallMethod::External("Atualize pelo Flatpak: `flatpak update dev.codemind.CodeMind` ou pela loja de aplicativos.".into());
+        return InstallMethod::External("Atualize pelo Flatpak: `flatpak update io.github.littlefarm7.CodeMind` ou pela loja de aplicativos.".into());
     }
     if let Ok(a) = std::env::var("APPIMAGE") {
         return InstallMethod::AppImage(a.into());

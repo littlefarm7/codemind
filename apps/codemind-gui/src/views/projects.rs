@@ -152,14 +152,14 @@ fn request_diff(g: &mut GuiApp, root: &Path) {
     g.projects.git_diff = None;
     let root = root.to_path_buf();
     g.spawn(async move {
-        let out = tokio::process::Command::new("git").args(["--no-pager", "diff", "HEAD"]).current_dir(&root).output().await;
+        let out = codemind_app::codemind_core::platform::command("git").args(["--no-pager", "diff", "HEAD"]).current_dir(&root).output().await;
         let mut text = match out {
             Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).to_string(),
             Ok(o) => {
                 // repository without commits: diff against the empty tree
                 let e = String::from_utf8_lossy(&o.stderr).to_string();
                 if e.contains("HEAD") {
-                    tokio::process::Command::new("git")
+                    codemind_app::codemind_core::platform::command("git")
                         .args(["--no-pager", "diff"])
                         .current_dir(&root)
                         .output()
@@ -172,7 +172,9 @@ fn request_diff(g: &mut GuiApp, root: &Path) {
             }
             Err(_) => String::new(),
         };
-        if let Ok(o) = tokio::process::Command::new("git").args(["ls-files", "--others", "--exclude-standard"]).current_dir(&root).output().await {
+        if let Ok(o) =
+            codemind_app::codemind_core::platform::command("git").args(["ls-files", "--others", "--exclude-standard"]).current_dir(&root).output().await
+        {
             let untracked = String::from_utf8_lossy(&o.stdout).to_string();
             if !untracked.trim().is_empty() {
                 text.push_str("\n# Arquivos novos (não rastreados):\n");

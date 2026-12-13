@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WiX v3 source for the CodeMind MSI (used by `cargo wix`, see packaging/README.md).
+  Per-machine install, Start Menu and Desktop shortcuts, optional CLI on PATH,
+  upgrades in place and a regular uninstaller (Apps & Features).
+  Models and the llama.cpp runtime are NOT included: they are downloaded on
+  demand into the user's data folder.
+-->
+<?if $(sys.BUILDARCH) = x64 or $(sys.BUILDARCH) = arm64 ?>
+  <?define PlatformProgramFilesFolder = "ProgramFiles64Folder" ?>
+<?else ?>
+  <?define PlatformProgramFilesFolder = "ProgramFilesFolder" ?>
+<?endif ?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="CodeMind" UpgradeCode="71989A94-19EC-4182-9857-C221DFB78220"
+           Manufacturer="CodeMind contributors" Language="1033" Codepage="1252"
+           Version="$(var.Version)">
+    <Package Id="*" Keywords="Installer" Description="CodeMind installer" Manufacturer="CodeMind contributors"
+             InstallerVersion="450" Languages="1033" Compressed="yes" InstallScope="perMachine" SummaryCodepage="1252"/>
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="Uma versão mais nova do CodeMind já está instalada."/>
+    <Media Id="1" Cabinet="media1.cab" EmbedCab="yes" DiskPrompt="CD-ROM #1"/>
+    <Property Id="DiskPrompt" Value="CodeMind Installation"/>
+    <Icon Id="CodeMindIcon" SourceFile="packaging\windows\codemind.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="CodeMindIcon"/>
+    <Property Id="ARPHELPLINK" Value="https://github.com/littlefarm7/codemind"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/littlefarm7/codemind"/>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="$(var.PlatformProgramFilesFolder)" Name="PFiles">
+        <Directory Id="APPLICATIONFOLDER" Name="CodeMind">
+          <Component Id="License" Guid="*">
+            <File Id="LicenseFile" Name="LICENSE.txt" DiskId="1" Source="LICENSE" KeyPath="yes"/>
+          </Component>
+          <Directory Id="Bin" Name="bin">
+            <Component Id="GuiBinary" Guid="*">
+              <File Id="GuiExe" Name="CodeMind.exe" DiskId="1" Source="$(var.CargoTargetBinDir)\codemind-gui.exe" KeyPath="yes"/>
+            </Component>
+            <Component Id="CliBinary" Guid="*">
+              <File Id="CliExe" Name="codemind.exe" DiskId="1" Source="$(var.CargoTargetBinDir)\codemind.exe" KeyPath="yes"/>
+            </Component>
+            <Component Id="Path" Guid="2D8F66FC-C1A2-46D8-AF92-B5177BB80BE0" KeyPath="yes">
+              <Environment Id="PATH" Name="PATH" Value="[Bin]" Permanent="no" Part="last" Action="set" System="yes"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="StartMenuShortcut" Guid="1BF1198C-7DDD-45FF-AF0E-FF6C303725E0">
+          <Shortcut Id="StartMenuShortcut" Name="CodeMind" Description="Agente de programação"
+                    Target="[Bin]CodeMind.exe" WorkingDirectory="Bin" Icon="CodeMindIcon"/>
+          <RegistryValue Root="HKCU" Key="Software\CodeMind" Name="startmenu" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="DesktopFolder" Name="Desktop">
+        <Component Id="DesktopShortcut" Guid="B759A5B8-D532-446C-BE6C-622849CAF8E4">
+          <Shortcut Id="DesktopShortcut" Name="CodeMind" Description="Agente de programação"
+                    Target="[Bin]CodeMind.exe" WorkingDirectory="Bin" Icon="CodeMindIcon"/>
+          <RegistryValue Root="HKCU" Key="Software\CodeMind" Name="desktop" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Application" Title="CodeMind" Description="Aplicativo e linha de comando." Level="1"
+             ConfigurableDirectory="APPLICATIONFOLDER" AllowAdvertise="no" Display="expand" Absent="disallow">
+      <ComponentRef Id="License"/>
+      <ComponentRef Id="GuiBinary"/>
+      <ComponentRef Id="CliBinary"/>
+      <ComponentRef Id="StartMenuShortcut"/>
+      <Feature Id="DesktopShortcutFeature" Title="Atalho na Área de Trabalho" Level="1">
+        <ComponentRef Id="DesktopShortcut"/>
+      </Feature>
+      <Feature Id="Environment" Title="Adicionar 'codemind' ao PATH" Description="Permite usar a linha de comando em qualquer terminal." Level="1">
+        <ComponentRef Id="Path"/>
+      </Feature>
+    </Feature>
+
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[APPLICATIONFOLDER]" After="CostFinalize"/>
+    <UI>
+      <UIRef Id="WixUI_FeatureTree"/>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="CustomizeDlg" Order="99">1</Publish>
+      <Publish Dialog="CustomizeDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="99">1</Publish>
+    </UI>
+    <WixVariable Id="WixUILicenseRtf" Value="packaging\windows\license.rtf"/>
+  </Product>
+</Wix>

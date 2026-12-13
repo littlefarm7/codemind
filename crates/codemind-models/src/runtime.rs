@@ -242,7 +242,7 @@ impl LlamaServer {
         }
         let port = o.port.unwrap_or_else(free_port);
         let dir = bin.parent().unwrap_or(Path::new("."));
-        let mut cmd = tokio::process::Command::new(bin);
+        let mut cmd = codemind_core::platform::command(bin);
         cmd.args(server_args(o, port)).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).kill_on_drop(true);
         // Shared libraries ship next to the binary.
         let var = if cfg!(target_os = "macos") {

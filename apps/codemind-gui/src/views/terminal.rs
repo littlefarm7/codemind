@@ -111,7 +111,7 @@ fn run(g: &mut GuiApp, cmd: String, cwd: PathBuf) {
     let ctx = g.ctx.clone();
     g.rt.spawn(async move {
         let (prog, args) = codemind_app::codemind_core::platform::shell_command(&cmd);
-        let child = tokio::process::Command::new(prog)
+        let child = codemind_app::codemind_core::platform::command(prog)
             .args(args)
             .current_dir(&cwd)
             .stdin(Stdio::null())

@@ -46,7 +46,7 @@ impl Hooks {
 
 async fn run_one(h: &HookConfig, payload: &Value, cwd: &Path) -> HookOutcome {
     let (prog, args) = codemind_core::platform::shell_command(&h.command);
-    let child = tokio::process::Command::new(prog)
+    let child = codemind_core::platform::command(prog)
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::piped())

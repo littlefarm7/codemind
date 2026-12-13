@@ -11,6 +11,7 @@ name = "codemind"
 path = "src/main.rs"
 
 [dependencies]
+anstream = "0.6"
 codemind-app.workspace = true
 codemind-updater.workspace = true
 anyhow.workspace = true

@@ -1,7 +1,6 @@
 //! Hardware detection (CPU, RAM, GPU/VRAM) and live resource monitoring.
 
 use serde::{Deserialize, Serialize};
-use std::process::Command;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GpuBackend {
@@ -98,7 +97,7 @@ fn has_avx2() -> bool {
 }
 
 fn run(cmd: &str, args: &[&str]) -> Option<String> {
-    let out = Command::new(cmd).args(args).output().ok()?;
+    let out = codemind_core::platform::std_command(cmd).args(args).output().ok()?;
     if !out.status.success() {
         return None;
     }

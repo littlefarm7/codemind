@@ -53,7 +53,7 @@ impl McpClient {
         let transport = if let Some(url) = &cfg.url {
             Transport::Http { url: url.clone(), client: reqwest::Client::new(), session: std::sync::Mutex::new(None) }
         } else {
-            let mut cmd = tokio::process::Command::new(&cfg.command);
+            let mut cmd = codemind_core::platform::command(&cfg.command);
             cmd.args(&cfg.args).envs(&cfg.env).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
             let mut child = cmd.spawn().map_err(|e| anyhow::anyhow!("não foi possível iniciar o servidor MCP {name} ({}): {e}", cfg.command))?;
             let stdin = child.stdin.take().unwrap();

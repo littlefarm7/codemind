@@ -1,5 +1,6 @@
 //! Terminal output helpers.
 
+use anstream::{print, println};
 use codemind_app::codemind_models::download::Progress;
 use codemind_app::codemind_models::human_size;
 use std::io::Write;

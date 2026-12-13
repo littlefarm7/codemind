@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=CodeMind
+GenericName=Coding Agent
+GenericName[pt_BR]=Agente de programação
+Comment=Open source coding agent with local models
+Comment[pt_BR]=Agente de programação open source com modelos locais
+Exec=codemind-gui %f
+Icon=io.github.littlefarm7.CodeMind
+Terminal=false
+Categories=Development;IDE;
+Keywords=AI;LLM;agent;code;llama;gguf;
+StartupNotify=true
+StartupWMClass=io.github.littlefarm7.CodeMind

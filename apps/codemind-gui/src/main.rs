@@ -1,5 +1,8 @@
 //! CodeMind desktop application.
 
+// No console window for the GUI on Windows release builds.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod app;
 mod chat;
 mod msg;
@@ -16,7 +19,7 @@ fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("CodeMind")
-            .with_app_id("dev.codemind.CodeMind")
+            .with_app_id("io.github.littlefarm7.CodeMind")
             .with_inner_size([1360.0, 860.0])
             .with_min_inner_size([900.0, 560.0])
             .with_icon(icon),

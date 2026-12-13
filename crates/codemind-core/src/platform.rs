@@ -28,10 +28,46 @@ pub fn shell_command(command: &str) -> (String, Vec<String>) {
     if cfg!(windows) {
         // PowerShell is available on every supported Windows version.
         ("powershell.exe".into(), vec!["-NoProfile".into(), "-NonInteractive".into(), "-Command".into(), command.into()])
+    } else if flatpak_host_commands() {
+        // Inside the Flatpak sandbox there are no compilers or project tools:
+        // run on the host through the Flatpak portal (needs
+        // --talk-name=org.freedesktop.Flatpak). The working directory is passed
+        // along by flatpak-spawn. Set CODEMIND_FLATPAK_HOST=0 to stay sandboxed.
+        ("flatpak-spawn".into(), vec!["--host".into(), "--watch-bus".into(), "/bin/sh".into(), "-c".into(), command.into()])
     } else {
         let sh = std::env::var("SHELL").ok().filter(|s| s.ends_with("bash") || s.ends_with("zsh"));
         (sh.unwrap_or_else(|| "/bin/sh".into()), vec!["-c".into(), command.into()])
     }
+}
+
+/// Whether shell commands should run on the host (Flatpak only).
+pub fn flatpak_host_commands() -> bool {
+    is_flatpak() && std::env::var("CODEMIND_FLATPAK_HOST").map(|v| v != "0").unwrap_or(true) && which("flatpak-spawn").is_some()
+}
+
+/// Windows `CREATE_NO_WINDOW`: child console programs get no visible window.
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+/// A `std` command that never opens a console window on Windows.
+pub fn std_command(program: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
+    #[allow(unused_mut)]
+    let mut c = std::process::Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(CREATE_NO_WINDOW);
+    }
+    c
+}
+
+/// A tokio command that never opens a console window on Windows.
+pub fn command(program: impl AsRef<std::ffi::OsStr>) -> tokio::process::Command {
+    #[allow(unused_mut)]
+    let mut c = tokio::process::Command::new(program);
+    #[cfg(windows)]
+    c.creation_flags(CREATE_NO_WINDOW);
+    c
 }
 
 /// `name` with the platform executable suffix.

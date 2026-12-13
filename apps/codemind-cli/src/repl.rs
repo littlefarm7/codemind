@@ -1,6 +1,7 @@
 //! Interactive chat and single-shot runs.
 
 use crate::ui::*;
+use anstream::{eprintln, print, println};
 use codemind_app::codemind_agent::{Agent, AgentEvent, CancellationToken, PermissionReply};
 use codemind_app::codemind_core::permissions::PermissionMode;
 use codemind_app::codemind_core::Risk;

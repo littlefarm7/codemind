@@ -22,6 +22,7 @@ hex.workspace = true
 chacha20poly1305 = "0.10"
 rand = "0.8"
 base64 = "0.22"
+tokio = { workspace = true, features = ["process"] }
 
 [dev-dependencies]
 tempfile.workspace = true

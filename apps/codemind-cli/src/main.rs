@@ -1,5 +1,6 @@
 //! `codemind` — command-line interface.
 
+use anstream::{eprintln, println};
 mod repl;
 mod ui;
 

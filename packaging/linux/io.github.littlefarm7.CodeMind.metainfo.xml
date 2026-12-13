@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.littlefarm7.CodeMind</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>CodeMind</name>
+  <summary>Coding agent that runs local models</summary>
+  <summary xml:lang="pt-BR">Agente de programação que roda modelos locais</summary>
+  <developer id="io.github.littlefarm7">
+    <name>CodeMind contributors</name>
+  </developer>
+  <description>
+    <p>
+      CodeMind is an open source coding agent. It reads and edits your project,
+      runs commands and tests, plans multi-step tasks and checks its own work.
+      It runs GGUF models locally through llama.cpp, with no account and no
+      internet needed after the download, and can also use Ollama or your own
+      key for OpenAI, Anthropic, Gemini, DeepSeek or OpenRouter.
+    </p>
+    <ul>
+      <li>Model manager: hardware-aware recommendations, Hugging Face search and downloads, GGUF import</li>
+      <li>Permission control: confirmation for edits, deletions and risky commands; undo through checkpoints</li>
+      <li>Tasks and subagents, conversation history and resume</li>
+      <li>Skills (SKILL.md), MCP servers, hooks and custom commands</li>
+      <li>No telemetry</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.littlefarm7.CodeMind.desktop</launchable>
+  <url type="homepage">https://github.com/littlefarm7/codemind</url>
+  <url type="bugtracker">https://github.com/littlefarm7/codemind/issues</url>
+  <url type="vcs-browser">https://github.com/littlefarm7/codemind</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Chat with plan, diff and permission prompts</caption>
+      <image>https://raw.githubusercontent.com/littlefarm7/codemind/main/docs/screenshots/chat.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Model manager</caption>
+      <image>https://raw.githubusercontent.com/littlefarm7/codemind/main/docs/screenshots/models.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Tasks, checkpoints and history</caption>
+      <image>https://raw.githubusercontent.com/littlefarm7/codemind/main/docs/screenshots/tasks.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#a6f0d9</color>
+    <color type="primary" scheme_preference="dark">#0e3a2f</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">900</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-13">
+      <description><p>First release.</p></description>
+    </release>
+  </releases>
+</component>

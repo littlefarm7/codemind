@@ -21,7 +21,7 @@ pub struct CommandResult {
 /// Run `cmd` in the platform shell inside `cwd`, streaming lines to `ctx`.
 pub async fn run_shell(ctx: &ToolContext, cmd: &str, cwd: &std::path::Path, timeout_secs: u64) -> anyhow::Result<CommandResult> {
     let (prog, args) = shell_command(cmd);
-    let mut child = tokio::process::Command::new(prog)
+    let mut child = codemind_core::platform::command(prog)
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::null())

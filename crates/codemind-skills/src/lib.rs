@@ -204,7 +204,7 @@ impl SkillManager {
             anyhow::bail!("use uma URL https:// ou git@ para repositórios");
         }
         let tmp = tempfile::tempdir()?;
-        let st = std::process::Command::new("git")
+        let st = codemind_core::platform::std_command("git")
             .args(["clone", "--depth", "1", "--", url])
             .arg(tmp.path().join("repo"))
             .env("GIT_TERMINAL_PROMPT", "0")

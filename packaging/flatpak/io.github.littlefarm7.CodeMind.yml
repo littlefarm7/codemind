@@ -1,0 +1,46 @@
+# Flatpak manifest (Flathub-ready).
+# Build locally:  see packaging/README.md ("Linux: Flatpak").
+app-id: io.github.littlefarm7.CodeMind
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: codemind-gui
+finish-args:
+  # Windowing and GPU (egui rendering; Vulkan/OpenGL for llama.cpp)
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # Model downloads, external AI providers, updates of the llama.cpp runtime
+  - --share=network
+  # The agent runs build/test/git commands on the host, where the user's
+  # toolchains live (same approach as other IDEs on Flathub). Users can opt
+  # out with: flatpak override --user --env=CODEMIND_FLATPAK_HOST=0 io.github.littlefarm7.CodeMind
+  - --talk-name=org.freedesktop.Flatpak
+  # Desktop notifications when long tasks finish
+  - --talk-name=org.freedesktop.Notifications
+  # Project folders are opened through the FileChooser portal; no blanket
+  # filesystem access is requested.
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/codemind/cargo
+    CARGO_NET_OFFLINE: 'true'
+modules:
+  - name: codemind
+    buildsystem: simple
+    build-commands:
+      - cargo --offline fetch --manifest-path Cargo.toml --verbose
+      - cargo --offline build --release --locked -p codemind-gui -p codemind-cli
+      - install -Dm755 target/release/codemind-gui -t /app/bin/
+      - install -Dm755 target/release/codemind -t /app/bin/
+      - install -Dm644 packaging/linux/io.github.littlefarm7.CodeMind.desktop -t /app/share/applications/
+      - install -Dm644 packaging/linux/io.github.littlefarm7.CodeMind.metainfo.xml -t /app/share/metainfo/
+      - install -Dm644 packaging/linux/io.github.littlefarm7.CodeMind.svg -t /app/share/icons/hicolor/scalable/apps/
+    sources:
+      - type: dir
+        path: ../..
+      # Generated with flatpak-cargo-generator (see packaging/README.md).
+      - cargo-sources.json
