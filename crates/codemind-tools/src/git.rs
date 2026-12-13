@@ -54,10 +54,16 @@ impl Tool for Git {
             args.get("args").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default()
         );
         let mut a = codemind_core::permissions::assess_command(plain.trim());
+        // The generic command rules may already explain the risk; avoid repeating it.
+        let explained = !a.reasons.is_empty();
         match sub.split_whitespace().next().unwrap_or("") {
             "add" | "stash" | "switch" | "restore" => a.raise(Risk::Moderate, "altera a árvore de trabalho"),
             "commit" | "merge" | "cherry-pick" | "tag" | "checkout" | "rebase" | "reset" | "clean" => {
-                a.raise(Risk::High, "altera o histórico ou descarta mudanças")
+                if explained {
+                    a.risk = a.risk.max(Risk::High);
+                } else {
+                    a.raise(Risk::High, "altera o histórico ou descarta mudanças")
+                }
             }
             "push" | "fetch" | "pull" | "clone" => a.raise(Risk::High, "acessa repositório remoto"),
             _ => a.raise(Risk::High, "subcomando git não classificado"),

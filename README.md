@@ -33,6 +33,27 @@ obrigatório. Não há telemetria.
 - **Atualizações** verificadas por assinatura Ed25519 e SHA-256.
 - **Credenciais** cifradas (ChaCha20-Poly1305) ou lidas de variáveis de ambiente.
 
+## Capturas de tela
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/chat-permissao.png" alt="Pedido de permissão"><br><sub><b>Permissões</b> — comandos de risco pedem confirmação.</sub></td>
+    <td width="50%"><img src="docs/screenshots/projetos.png" alt="Projetos"><br><sub><b>Projetos</b> — explorador de arquivos e visualização de código.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/tarefas.png" alt="Tarefas"><br><sub><b>Tarefas</b> — plano, checkpoints e histórico de atividade.</sub></td>
+    <td><img src="docs/screenshots/modelos.png" alt="Modelos"><br><sub><b>Modelos</b> — hardware detectado e catálogo recomendado.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/skills.png" alt="Skills"><br><sub><b>Skills</b> — instruções reutilizáveis com análise de segurança.</sub></td>
+    <td><img src="docs/screenshots/configuracoes.png" alt="Configurações"><br><sub><b>Configurações</b> — provedores, chaves cifradas e permissões.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/terminal.png" alt="Terminal"><br><sub><b>Terminal</b> — comandos no diretório do projeto.</sub></td>
+    <td><img src="docs/screenshots/tema-claro.png" alt="Tema claro"><br><sub><b>Tema claro</b> — também segue o tema do sistema.</sub></td>
+  </tr>
+</table>
+
 ## Instalação
 
 Os pacotes ficam em [Releases](https://github.com/littlefarm7/codemind/releases).

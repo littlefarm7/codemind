@@ -122,31 +122,28 @@ pub fn assess_command(cmd: &str) -> RiskAssessment {
     let mut a = RiskAssessment::new(Risk::Moderate);
 
     let critical: &[(&str, &str)] = &[
-        (r"\brm\s+(-[a-zA-Z]*[rf][a-zA-Z]*\s+)+(/|~|\*|\$HOME)(\s|$)", "recursive delete of root/home"),
-        (r"\b(sudo|doas|su)\b", "privilege escalation"),
-        (r"\bmkfs(\.\w+)?\b|\bdd\s+.*of=/dev/", "disk formatting/writing"),
-        (r":\(\)\s*\{\s*:\|:&\s*\};:", "fork bomb"),
-        (r"\b(shutdown|reboot|halt|poweroff)\b", "system power"),
-        (r"\bchmod\s+(-R\s+)?[0-7]*777\s+/", "insecure permissions on system path"),
-        (r"(curl|wget)[^|]*\|\s*(sudo\s+)?(sh|bash|zsh|python)", "pipe remote script into shell"),
-        (r"\bgit\s+push\s+.*--force\b|\bgit\s+push\s+-f\b", "force push"),
-        (r"\bformat\s+[a-zA-Z]:", "format drive (Windows)"),
-        (r"\b(Remove-Item|rd|rmdir)\b.*(-Recurse|/s)\b.*([A-Z]:\\|\$env:)", "recursive delete (Windows)"),
-        (r"\breg\s+(add|delete)\b|\bsetx\b", "system registry/environment change"),
+        (r"\brm\s+(-[a-zA-Z]*[rf][a-zA-Z]*\s+)+(/|~|\*|\$HOME)(\s|$)", "exclusão recursiva da raiz ou da pasta pessoal"),
+        (r"\b(sudo|doas|su)\b", "executa com privilégios de administrador"),
+        (r"\bmkfs(\.\w+)?\b|\bdd\s+.*of=/dev/", "formata ou grava diretamente em disco"),
+        (r":\(\)\s*\{\s*:\|:&\s*\};:", "fork bomb (trava o sistema)"),
+        (r"\b(shutdown|reboot|halt|poweroff)\b", "desliga ou reinicia o sistema"),
+        (r"\bchmod\s+(-R\s+)?[0-7]*777\s+/", "permissões inseguras em pasta do sistema"),
+        (r"(curl|wget)[^|]*\|\s*(sudo\s+)?(sh|bash|zsh|python)", "executa script baixado da internet"),
+        (r"\bgit\s+push\s+.*--force\b|\bgit\s+push\s+-f\b", "push forçado (sobrescreve o histórico remoto)"),
+        (r"\bformat\s+[a-zA-Z]:", "formata uma unidade (Windows)"),
+        (r"\b(Remove-Item|rd|rmdir)\b.*(-Recurse|/s)\b.*([A-Z]:\\|\$env:)", "exclusão recursiva (Windows)"),
+        (r"\breg\s+(add|delete)\b|\bsetx\b", "altera o registro ou variáveis do sistema"),
     ];
     let high: &[(&str, &str)] = &[
-        (r"\brm\b|\bdel\b|\bRemove-Item\b|\brmdir\b|\bunlink\b", "deletes files"),
-        (r"\bgit\s+(push|reset\s+--hard|clean|checkout\s+--|rebase|commit|tag)\b", "changes git history or remote"),
-        (
-            r"\b(npm|pnpm|yarn|pip|pip3|cargo|gem|go|apt|apt-get|dnf|pacman|brew|winget|choco)\s+(install|add|i|uninstall|remove)\b",
-            "installs or removes packages",
-        ),
-        (r"\b(curl|wget|scp|rsync|ssh|ftp|nc|netcat)\b", "network access"),
-        (r"\b(npm|cargo|twine|gem)\s+publish\b", "publishes a package"),
-        (r"\bchmod\b|\bchown\b", "changes permissions"),
-        (r"\bkill(all)?\b|\bpkill\b|\btaskkill\b", "terminates processes"),
-        (r"\bmv\b|\bMove-Item\b", "moves files"),
-        (r"\beval\b|\bexec\b|base64\s+(-d|--decode)", "dynamic code execution"),
+        (r"\brm\b|\bdel\b|\bRemove-Item\b|\brmdir\b|\bunlink\b", "exclui arquivos"),
+        (r"\bgit\s+(push|reset\s+--hard|clean|checkout\s+--|rebase|commit|tag)\b", "altera o histórico do Git ou o repositório remoto"),
+        (r"\b(npm|pnpm|yarn|pip|pip3|cargo|gem|go|apt|apt-get|dnf|pacman|brew|winget|choco)\s+(install|add|i|uninstall|remove)\b", "instala ou remove pacotes"),
+        (r"\b(curl|wget|scp|rsync|ssh|ftp|nc|netcat)\b", "acessa a rede"),
+        (r"\b(npm|cargo|twine|gem)\s+publish\b", "publica um pacote"),
+        (r"\bchmod\b|\bchown\b", "altera permissões de arquivos"),
+        (r"\bkill(all)?\b|\bpkill\b|\btaskkill\b", "encerra processos"),
+        (r"\bmv\b|\bMove-Item\b", "move arquivos"),
+        (r"\beval\b|\bexec\b|base64\s+(-d|--decode)", "executa código dinâmico"),
     ];
     for (pat, why) in critical {
         if Regex::new(pat).map(|r| r.is_match(c)).unwrap_or(false) {
@@ -159,7 +156,7 @@ pub fn assess_command(cmd: &str) -> RiskAssessment {
         }
     }
     if c.contains('>') && !c.contains("2>&1") && !c.contains(">/dev/null") {
-        a.raise(Risk::High, "redirects output to a file");
+        a.raise(Risk::High, "grava a saída em arquivo");
     }
     a
 }

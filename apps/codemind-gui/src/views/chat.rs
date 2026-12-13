@@ -81,6 +81,9 @@ pub fn show(g: &mut GuiApp, ui: &mut egui::Ui) {
             chat::render(ui, &pal, &mut g.items);
         }
         ui.add_space(8.0);
+        if std::mem::take(&mut g.scroll_to_end) {
+            ui.scroll_to_cursor(Some(egui::Align::BOTTOM));
+        }
     });
     input_bar(g, ui);
 }

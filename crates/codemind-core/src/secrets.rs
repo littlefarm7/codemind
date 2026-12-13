@@ -51,11 +51,12 @@ impl SecretStore {
     fn load_all(&self) -> anyhow::Result<BTreeMap<String, String>> {
         let Ok(data) = std::fs::read(&self.file) else { return Ok(BTreeMap::new()) };
         if data.len() < 12 {
-            anyhow::bail!("secret store is corrupted");
+            anyhow::bail!("o arquivo de credenciais está corrompido");
         }
         let cipher = ChaCha20Poly1305::new(Key::from_slice(&self.key()?));
         let (nonce, ct) = data.split_at(12);
-        let plain = cipher.decrypt(Nonce::from_slice(nonce), ct).map_err(|_| anyhow::anyhow!("could not decrypt secret store (key changed?)"))?;
+        let plain =
+            cipher.decrypt(Nonce::from_slice(nonce), ct).map_err(|_| anyhow::anyhow!("não foi possível decifrar as credenciais salvas (a chave mudou?)"))?;
         Ok(serde_json::from_slice(&plain)?)
     }
 

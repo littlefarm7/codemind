@@ -10,7 +10,7 @@ pub struct Glob;
 pub struct Grep;
 
 fn walker(root: &std::path::Path) -> ignore::Walk {
-    ignore::WalkBuilder::new(root).hidden(true).git_ignore(true).build()
+    crate::project_walker(root).build()
 }
 
 #[async_trait]

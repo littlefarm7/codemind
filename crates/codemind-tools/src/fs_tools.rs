@@ -236,7 +236,7 @@ pub fn tree(dir: &std::path::Path, depth: usize, max_entries: usize) -> anyhow::
         anyhow::bail!("{} não é um diretório", dir.display());
     }
     let mut out = format!("{}/\n", dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| dir.display().to_string()));
-    let walker = ignore::WalkBuilder::new(dir).max_depth(Some(depth)).hidden(true).sort_by_file_name(|a, b| a.cmp(b)).build();
+    let walker = crate::project_walker(dir).max_depth(Some(depth)).sort_by_file_name(|a, b| a.cmp(b)).build();
     let mut n = 0;
     for e in walker.flatten() {
         if e.depth() == 0 {

@@ -106,7 +106,7 @@ pub fn markdown(ui: &mut Ui, pal: &Palette, text: &str) {
         }
         let t = line.trim_end();
         if let Some(h) = t.strip_prefix("### ").or_else(|| t.strip_prefix("## ")).or_else(|| t.strip_prefix("# ")) {
-            ui.label(RichText::new(h).strong().size(15.0));
+            ui.label(RichText::new(h).strong().size(15.0).family(crate::fonts::bold_family()));
         } else if let Some(item) = t.strip_prefix("- ").or_else(|| t.strip_prefix("* ")) {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new("•").color(ACCENT));
@@ -134,7 +134,7 @@ fn inline(ui: &mut Ui, t: &str) {
                 bold = j % 2 == 1;
                 if !seg.is_empty() {
                     let r = RichText::new(seg);
-                    ui.label(if bold { r.strong() } else { r });
+                    ui.label(if bold { r.strong().family(crate::fonts::bold_family()) } else { r });
                 }
             }
             let _ = bold;
@@ -154,6 +154,9 @@ pub fn render(ui: &mut Ui, pal: &Palette, items: &mut [ChatItem]) {
                 });
             }
             ChatItem::Assistant { text, reasoning } => {
+                if text.trim().is_empty() && reasoning.trim().is_empty() {
+                    continue;
+                }
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
                     widgets::logo(ui, 18.0);
@@ -166,6 +169,8 @@ pub fn render(ui: &mut Ui, pal: &Palette, items: &mut [ChatItem]) {
                 }
                 markdown(ui, pal, text);
             }
+            // Plan updates are shown in the side panel and the Tasks tab.
+            ChatItem::Tool { summary, done: true, error: false, sub: None, .. } if summary == codemind_app::codemind_tools::tasks::PLAN_SUMMARY => {}
             ChatItem::Tool { summary, sub, lines, done, error, output, diff, open, .. } => {
                 let (icon, color) = if !*done {
                     ("⏵", theme::YELLOW)

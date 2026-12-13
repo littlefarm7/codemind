@@ -38,9 +38,8 @@ fn load(path: &Path) -> Result<String, String> {
 }
 
 fn children(dir: &Path) -> Vec<(PathBuf, bool)> {
-    let mut v: Vec<(PathBuf, bool)> = ignore::WalkBuilder::new(dir)
+    let mut v: Vec<(PathBuf, bool)> = codemind_app::codemind_tools::project_walker(dir)
         .max_depth(Some(1))
-        .hidden(true)
         .build()
         .flatten()
         .filter(|e| e.depth() == 1)

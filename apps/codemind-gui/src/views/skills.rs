@@ -234,7 +234,7 @@ pub fn show(g: &mut GuiApp, ui: &mut egui::Ui) {
                     }
                 });
                 ui.label(&s.manifest.description);
-                widgets::muted(ui, &pal, format!("Origem: {:?}", s.source));
+                widgets::muted(ui, &pal, format!("Origem: {}", s.source));
                 if let Some(l) = &s.manifest.license {
                     widgets::muted(ui, &pal, format!("Licença: {l}"));
                 }

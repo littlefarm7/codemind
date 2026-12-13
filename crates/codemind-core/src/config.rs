@@ -223,7 +223,7 @@ impl Settings {
             return Ok(Self::default());
         }
         let text = std::fs::read_to_string(&file)?;
-        let mut s: Settings = toml::from_str(&text).map_err(|e| anyhow::anyhow!("invalid settings file {}: {e}", file.display()))?;
+        let mut s: Settings = toml::from_str(&text).map_err(|e| anyhow::anyhow!("arquivo de configurações inválido {}: {e}", file.display()))?;
         s.telemetry = false;
         Ok(s)
     }

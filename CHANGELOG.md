@@ -5,8 +5,11 @@ Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
-## [0.1.0]
+## [0.1.0] - 2026-12-13
 ### Added
+- Fontes do sistema como reserva para ícones e negrito; rolagem automática do chat; cartões de plano recolhidos.
+- Árvore de arquivos e buscas ignoram pastas de cache (`__pycache__`, `node_modules`, `.venv`…).
+- Mensagens de risco e de erro em português; skills de exemplo em `examples/skills`.
 - `codemind-core`: caminhos por plataforma, configurações TOML, política de permissões
   com classificação de risco, credenciais cifradas, abstrações de sistema operacional,
   criação de processos sem janela de console no Windows, comandos no hospedeiro dentro do Flatpak.

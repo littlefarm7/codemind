@@ -1,5 +1,8 @@
 //! Task list shared between the agent and the UI (the agent's plan).
 
+/// Summary shown for plan updates (UIs may fold these).
+pub const PLAN_SUMMARY: &str = "Atualizar plano";
+
 use crate::{Tool, ToolContext, ToolOutput};
 use async_trait::async_trait;
 use codemind_core::permissions::{Risk, RiskAssessment};
@@ -71,7 +74,7 @@ impl Tool for TodoWrite {
         RiskAssessment::new(Risk::Safe)
     }
     fn summarize(&self, _: &Value) -> String {
-        "Atualizar plano".into()
+        PLAN_SUMMARY.into()
     }
     async fn run(&self, ctx: &ToolContext, args: Value) -> anyhow::Result<ToolOutput> {
         let items: Vec<TaskItem> = match serde_json::from_value(args.get("todos").cloned().unwrap_or(json!([]))) {

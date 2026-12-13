@@ -213,3 +213,16 @@ pub(crate) fn arg_u64(args: &Value, key: &str) -> Option<u64> {
 pub(crate) fn arg_bool(args: &Value, key: &str) -> bool {
     args.get(key).map(|v| v.as_bool().unwrap_or_else(|| v.as_str() == Some("true"))).unwrap_or(false)
 }
+
+/// Folders that are almost never project sources (caches, dependencies,
+/// virtual environments). Skipped by searches and the file tree even when the
+/// project has no `.gitignore`.
+pub const NOISE_DIRS: &[&str] = &["__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".venv", "venv", "node_modules", ".git", ".DS_Store"];
+
+/// Directory walker used for project files: respects `.gitignore`, skips
+/// hidden files and [`NOISE_DIRS`].
+pub fn project_walker(root: &std::path::Path) -> ignore::WalkBuilder {
+    let mut b = ignore::WalkBuilder::new(root);
+    b.hidden(true).git_ignore(true).filter_entry(|e| !e.file_name().to_str().is_some_and(|n| NOISE_DIRS.contains(&n)));
+    b
+}

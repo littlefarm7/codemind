@@ -20,7 +20,8 @@ impl AppPaths {
         if let Ok(home) = std::env::var("CODEMIND_HOME") {
             return Ok(Self::rooted(Path::new(&home)));
         }
-        let dirs = directories::ProjectDirs::from("dev", "CodeMind", "codemind").ok_or_else(|| anyhow::anyhow!("could not determine a home directory"))?;
+        let dirs = directories::ProjectDirs::from("dev", "CodeMind", "codemind")
+            .ok_or_else(|| anyhow::anyhow!("não foi possível encontrar a pasta pessoal do usuário"))?;
         Ok(Self { config_dir: dirs.config_dir().to_path_buf(), data_dir: dirs.data_dir().to_path_buf(), cache_dir: dirs.cache_dir().to_path_buf() })
     }
 

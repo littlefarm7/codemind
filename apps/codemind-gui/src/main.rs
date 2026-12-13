@@ -5,6 +5,7 @@
 
 mod app;
 mod chat;
+mod fonts;
 mod msg;
 mod theme;
 mod views;

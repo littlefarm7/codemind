@@ -29,6 +29,17 @@ pub enum SkillSource {
     Project(PathBuf),
 }
 
+impl std::fmt::Display for SkillSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            SkillSource::Directory(p) => write!(f, "pasta {}", p.display()),
+            SkillSource::Zip(p) => write!(f, "arquivo {}", p.display()),
+            SkillSource::Git(u) => write!(f, "Git {u}"),
+            SkillSource::Project(p) => write!(f, "projeto {}", p.display()),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SkillState {
     pub enabled: bool,

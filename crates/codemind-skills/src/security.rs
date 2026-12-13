@@ -14,6 +14,17 @@ pub enum SecurityLevel {
     High,
 }
 
+impl SecurityLevel {
+    /// User-facing label (Portuguese).
+    pub fn label(self) -> &'static str {
+        match self {
+            SecurityLevel::Low => "baixo (somente instruções)",
+            SecurityLevel::Medium => "médio (contém scripts)",
+            SecurityLevel::High => "alto (revisar antes de instalar)",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Finding {
     pub file: String,
@@ -31,7 +42,7 @@ pub struct SecurityReport {
 
 impl SecurityReport {
     pub fn summary(&self) -> String {
-        let mut s = format!("Nível: {:?}\n", self.level);
+        let mut s = format!("Nível de risco: {}\n", self.level.label());
         if !self.scripts.is_empty() {
             s.push_str(&format!("Scripts: {}\n", self.scripts.join(", ")));
         }

@@ -56,6 +56,8 @@ pub struct GuiApp {
     pub project: Option<PathBuf>,
     pub agent: AgentSlot,
     pub items: Vec<ChatItem>,
+    /// Scroll the chat to the end on the next frame (new message, permission prompt).
+    pub scroll_to_end: bool,
     pub input: String,
     pub cancel: Option<CancellationToken>,
     pub tasks: TaskList,
@@ -97,6 +99,7 @@ impl GuiApp {
             Theme::Dark => true,
             Theme::System => cc.egui_ctx.style().visuals.dark_mode,
         };
+        crate::fonts::install(&cc.egui_ctx);
         theme::apply(&cc.egui_ctx, dark);
         let (tx, rx) = std::sync::mpsc::channel();
         let usage = Arc::new(Mutex::new(Usage::default()));
@@ -124,6 +127,7 @@ impl GuiApp {
             project: None,
             agent: AgentSlot::None,
             items: vec![],
+            scroll_to_end: false,
             input: String::new(),
             cancel: None,
             tasks: TaskList::default(),
@@ -217,6 +221,7 @@ impl GuiApp {
         if text.is_empty() {
             return;
         }
+        self.scroll_to_end = true;
         let expanded = self.app.expand_command(&text).unwrap_or_else(|| text.clone());
         let AgentSlot::Idle(_) = &self.agent else {
             self.toast("O agente ainda não está pronto.", true);
@@ -348,6 +353,7 @@ impl GuiApp {
                 }
             }
             AgentEvent::Permission(req) => {
+                self.scroll_to_end = true;
                 self.items.push(ChatItem::Permission {
                     tool: req.tool.clone(),
                     summary: req.summary.clone(),
@@ -576,7 +582,7 @@ impl GuiApp {
                     .iter()
                     .find(|t| t.status == codemind_app::codemind_tools::TaskStatus::InProgress)
                     .map(|t| t.content.clone())
-                    .unwrap_or_else(|| "Plano".into());
+                    .unwrap_or_else(|| if self.tasks.progress() >= 1.0 { "Plano concluído".into() } else { "Plano".into() });
                 let p = self.tasks.progress();
                 ui.horizontal(|ui| {
                     ui.label(chat::short(&current, 34));
