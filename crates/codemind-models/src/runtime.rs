@@ -359,13 +359,13 @@ mod tests {
             h.set_size(data.len() as u64);
             h.set_mode(0o755);
             h.set_cksum();
-            b.append_data(&mut h, "llama-b7000/llama-server", &data[..]).unwrap();
+            b.append_data(&mut h, format!("llama-b7000/{}", exe_name("llama-server")), &data[..]).unwrap();
             b.into_inner().unwrap().finish().unwrap();
         }
         let rt = d.path().join("runtimes");
         extract(&arc, &rt.join("llama.cpp/b7000")).unwrap();
         let found = find_file(&rt.join("llama.cpp"), &exe_name("llama-server"), 4).unwrap();
-        assert!(found.ends_with("llama-server"));
+        assert!(found.ends_with(exe_name("llama-server")));
     }
 
     #[test]
