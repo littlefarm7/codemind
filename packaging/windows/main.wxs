@@ -33,10 +33,10 @@
             <File Id="LicenseFile" Name="LICENSE.txt" DiskId="1" Source="LICENSE" KeyPath="yes"/>
           </Component>
           <Directory Id="Bin" Name="bin">
-            <Component Id="GuiBinary" Guid="*">
+            <Component Id="GuiBinary" Guid="43CFA856-7220-46B9-BBE9-9E4ACDFC139A">
               <File Id="GuiExe" Name="CodeMind.exe" DiskId="1" Source="$(var.CargoTargetBinDir)\codemind-gui.exe" KeyPath="yes"/>
             </Component>
-            <Component Id="CliBinary" Guid="*">
+            <Component Id="CliBinary" Guid="3B1F562E-3FC1-43F1-804C-C9EC2655EA2B">
               <File Id="CliExe" Name="codemind.exe" DiskId="1" Source="$(var.CargoTargetBinDir)\codemind.exe" KeyPath="yes"/>
             </Component>
             <Component Id="Path" Guid="2D8F66FC-C1A2-46D8-AF92-B5177BB80BE0" KeyPath="yes">

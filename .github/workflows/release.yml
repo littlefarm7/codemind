@@ -100,7 +100,7 @@ jobs:
             dist/*.zip
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       HAS_CERT: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
     steps:
