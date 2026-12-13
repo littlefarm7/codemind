@@ -265,6 +265,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "codemind-mcp"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "codemind-core",
+ "codemind-llm",
+ "codemind-tools",
+ "futures",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "codemind-models"
 version = "0.1.0"
 dependencies = [
@@ -284,6 +302,24 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
+ "zip",
+]
+
+[[package]]
+name = "codemind-skills"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "codemind-core",
+ "codemind-llm",
+ "codemind-tools",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
  "zip",
 ]
 

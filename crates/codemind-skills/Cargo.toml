@@ -1,0 +1,23 @@
+[package]
+name = "codemind-skills"
+description = "Skills manager (SKILL.md format) with installation, updates, categories and security checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+codemind-core.workspace = true
+codemind-llm.workspace = true
+codemind-tools.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+async-trait.workspace = true
+regex.workspace = true
+chrono.workspace = true
+tempfile.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tokio.workspace = true
