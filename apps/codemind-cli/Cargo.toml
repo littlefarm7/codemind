@@ -1,0 +1,22 @@
+[package]
+name = "codemind-cli"
+description = "CodeMind command-line interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "codemind"
+path = "src/main.rs"
+
+[dependencies]
+codemind-app.workspace = true
+codemind-updater.workspace = true
+anyhow.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+tokio-util = "0.7"
+clap = { version = "4", features = ["derive"] }
+rustyline = "15"
+tracing-subscriber.workspace = true
+serde_json.workspace = true
