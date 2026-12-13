@@ -47,12 +47,13 @@ Agente de programação open source, local-first, em Rust.
 - [~] Flatpak (+ manifesto Flathub), AppImage — arquivos prontos e validados (desktop/AppStream); build real pendente no CI
 - [~] Instalador Windows (MSI via WiX) + ZIP — `.exe` compilados por cross-build; MSI pendente no CI
 - [~] macOS DMG/PKG (universal), assinatura/notarização — script pronto; build pendente no CI (precisa de macOS)
-- [~] CI de build multiplataforma — workflows escritos; primeira execução pendente
+- [x] CI multiplataforma (fmt, clippy, testes em Linux/Windows/macOS, validação de arquivos de pacote) — passando
+- [~] Workflow de release (pacotes + release em rascunho) — escrito; roda ao enviar uma tag `v*`
 
 Legenda: `[x]` implementado e validado; `[~]` implementado, validação pendente.
 
 ## Fase 7 — Próximos passos
-- [ ] Primeira execução dos workflows e correções
+- [ ] Primeira execução do workflow de release (tag `v0.1.0`) e correções
 - [ ] Teste real com modelos GGUF e runtime llama.cpp (rede de desenvolvimento bloqueia downloads)
 - [ ] Terminal com PTY (hoje é por linhas)
 - [ ] Opção de chaveiro do sistema (Secret Service / Keychain / Credential Manager)

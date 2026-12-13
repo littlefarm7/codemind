@@ -1,11 +1,11 @@
 # Tarefas
 
 ## Em andamento
-- Nenhuma. Fases 0–5 concluídas; Fase 6 aguardando a primeira execução do CI.
+- Nenhuma. Fases 0–5 concluídas; CI passando nos 3 sistemas; release aguardando autorização.
 
 ## Próxima tarefa
-Rodar os workflows de CI/release no GitHub (exige enviar uma tag, o que publica
-uma release em rascunho — requer autorização do mantenedor) e corrigir o que falhar.
+Rodar o workflow de release (exige enviar a tag `v0.1.0`, que cria uma release em
+rascunho — requer autorização do mantenedor) e corrigir o que falhar.
 
 ## Pendentes
 Veja `ROADMAP.md` (Fase 6 itens `[~]` e Fase 7).
@@ -24,6 +24,8 @@ Veja `ROADMAP.md` (Fase 6 itens `[~]` e Fase 7).
 - [x] Empacotamento: arquivos Linux validados (`desktop-file-validate`, `appstreamcli`),
       `.exe` do Windows compilados (cross-build), manifesto de atualização assinado e verificado
 - [x] `cargo fmt`, `cargo clippy` sem avisos; 59 testes passando
+- [x] CI no GitHub passando em Linux, Windows e macOS (corrigidos: caminhos com `/`
+      nas ferramentas, uso do PowerShell 7 quando disponível, teste com sufixo `.exe`)
 
 ## Limitações conhecidas do ambiente de desenvolvimento
 - A rede não acessa `huggingface.co` nem downloads de releases do GitHub: download real de
