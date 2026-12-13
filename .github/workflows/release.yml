@@ -13,7 +13,18 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # Manual run: builds the packages and creates the release (and its tag) from
+  # the selected commit. Useful when tags cannot be pushed directly.
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Versão a publicar (ex.: v0.1.0). Vazio = só gerar os pacotes.'
+        required: false
+        default: ''
+      draft:
+        description: 'Criar como rascunho'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -128,10 +139,13 @@ jobs:
 
   draft-release:
     needs: [linux-appimage, flatpak, windows, macos]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.tag, 'v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      DRAFT: ${{ github.event_name == 'push' || inputs.draft }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -144,8 +158,9 @@ jobs:
         env:
           CODEMIND_SIGNING_KEY: ${{ secrets.CODEMIND_SIGNING_KEY }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG#v}"
           awk "/^## \[$VERSION\]/{f=1;next} /^## \[/{f=0} f" CHANGELOG.md > notes.md
+          test -s notes.md || { echo "::error::CHANGELOG.md não tem a seção [$VERSION]"; exit 1; }
           python3 packaging/release/make-manifest.py "$VERSION" dist notes.md
           if [ -n "$CODEMIND_SIGNING_KEY" ]; then
             cargo run --release --locked -p codemind-cli -- update sign dist/latest.json
@@ -153,7 +168,10 @@ jobs:
             echo "::warning::CODEMIND_SIGNING_KEY ausente: latest.json sem assinatura (o app não instalará esta atualização)."
           fi
           (cd dist && sha256sum * > SHA256SUMS.txt)
-      - name: Create draft release
+      - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "CodeMind ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        run: |
+          { cat packaging/release/release-header.md; echo; cat notes.md; } > body.md
+          FLAGS=""; [ "$DRAFT" = "true" ] && FLAGS="--draft"
+          gh release create "$TAG" dist/* $FLAGS --target "$GITHUB_SHA" --title "CodeMind ${TAG#v}" --notes-file body.md
