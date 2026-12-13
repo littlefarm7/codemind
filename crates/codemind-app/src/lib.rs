@@ -26,7 +26,7 @@ pub use codemind_tools;
 
 pub struct App {
     pub paths: AppPaths,
-    pub settings: Settings,
+    pub settings: std::sync::RwLock<Settings>,
     pub secrets: SecretStore,
     pub hw: HardwareInfo,
     pub skills: Arc<Mutex<SkillManager>>,
@@ -61,19 +61,29 @@ impl App {
             skills: Arc::new(Mutex::new(skills)),
             checkpoints: Arc::new(CheckpointStore::new(Some(paths.checkpoints_dir()))),
             sessions: Arc::new(SessionStore::new(paths.sessions_dir())),
-            settings,
+            settings: std::sync::RwLock::new(settings),
             paths,
             llama: tokio::sync::Mutex::new(None),
             local_plan: Mutex::new(None),
         })
     }
 
+    /// Snapshot of the current settings.
+    pub fn settings(&self) -> Settings {
+        self.settings.read().unwrap().clone()
+    }
+
+    /// Change settings in memory (call `save_settings` to persist).
+    pub fn update_settings(&self, f: impl FnOnce(&mut Settings)) {
+        f(&mut self.settings.write().unwrap());
+    }
+
     pub fn save_settings(&self) -> anyhow::Result<()> {
-        self.settings.save(&self.paths)
+        self.settings.read().unwrap().save(&self.paths)
     }
 
     pub fn models_dir(&self) -> PathBuf {
-        self.settings.models_dir(&self.paths)
+        self.settings.read().unwrap().models_dir(&self.paths)
     }
 
     pub fn registry(&self) -> anyhow::Result<ModelRegistry> {
@@ -86,7 +96,7 @@ impl App {
 
     /// Plan for a local model on this machine, honouring user overrides.
     pub fn plan_for(&self, m: &codemind_models::LocalModel) -> Plan {
-        let inf = &self.settings.inference;
+        let inf = self.settings().inference;
         let mut p = plan(&self.hw, m.shape(), inf.context_size);
         if inf.gpu_layers >= 0 {
             p.gpu_layers = inf.gpu_layers;
@@ -137,7 +147,7 @@ impl App {
 
     /// Build the active provider. Starts the local server for llama.cpp.
     pub async fn prepare_provider(&self) -> anyhow::Result<ProviderReady> {
-        let cfg = self.settings.active().cloned().ok_or_else(|| anyhow::anyhow!("nenhum provedor ativo configurado"))?;
+        let cfg = self.settings().active().cloned().ok_or_else(|| anyhow::anyhow!("nenhum provedor ativo configurado"))?;
         self.prepare(&cfg).await
     }
 
@@ -185,7 +195,7 @@ impl App {
         let mut reg = ToolRegistry::builtin();
         let mut warnings = vec![];
         reg.add(Arc::new(codemind_skills::tool::SkillTool { manager: self.skills.clone() }));
-        let mut servers = self.settings.mcp_servers.clone();
+        let mut servers = self.settings().mcp_servers.clone();
         servers.extend(codemind_mcp::project_servers(root));
         if !servers.is_empty() {
             let (tools, errs) = codemind_mcp::connect_all(&servers, root).await;
@@ -213,22 +223,23 @@ impl App {
                 extra.push(s);
             }
         }
-        let inf = &self.settings.inference;
+        let settings = self.settings();
+        let inf = &settings.inference;
         let cfg = AgentConfig {
             model: ready.model.clone(),
             temperature: Some(inf.temperature),
             top_p: Some(inf.top_p),
             max_tokens: Some(inf.max_tokens),
-            max_steps: self.settings.max_steps,
+            max_steps: settings.max_steps,
             native_tools: ready.config.native_tools,
             context_tokens: ready.context_tokens,
             extra_system: extra,
             verify_nudge: true,
             allow_subagents: true,
         };
-        let policy = PermissionPolicy::new(self.settings.permission_mode, &self.settings.allow_commands, &self.settings.deny_commands);
+        let policy = PermissionPolicy::new(settings.permission_mode, &settings.allow_commands, &settings.deny_commands);
         let ctx = ToolContext::new(root, self.checkpoints.clone());
-        let mut agent = Agent::new(ready.provider, tools, ctx, cfg, policy).with_hooks(Hooks::new(self.settings.hooks.clone())).with_store(self.sessions.clone());
+        let mut agent = Agent::new(ready.provider, tools, ctx, cfg, policy).with_hooks(Hooks::new(settings.hooks.clone())).with_store(self.sessions.clone());
         agent.session.provider_id = ready.config.id.clone();
         Ok((agent, warnings))
     }
@@ -237,7 +248,8 @@ impl App {
     pub fn expand_command(&self, input: &str) -> Option<String> {
         let rest = input.strip_prefix('/')?;
         let (name, args) = rest.split_once(' ').unwrap_or((rest, ""));
-        let c = self.settings.commands.iter().find(|c| c.name == name)?;
+        let settings = self.settings();
+        let c = settings.commands.iter().find(|c| c.name == name)?;
         Some(if c.prompt.contains("$ARGUMENTS") { c.prompt.replace("$ARGUMENTS", args.trim()) } else { format!("{}\n{}", c.prompt, args.trim()) })
     }
 }
@@ -249,8 +261,8 @@ mod tests {
     #[tokio::test]
     async fn builds_agent_for_cloud_provider_with_key() {
         let d = tempfile::tempdir().unwrap();
-        let mut app = App::with_paths(AppPaths::rooted(d.path())).unwrap();
-        app.settings.active_provider = "openai".into();
+        let app = App::with_paths(AppPaths::rooted(d.path())).unwrap();
+        app.update_settings(|s| s.active_provider = "openai".into());
         app.secrets.set_api_key("openai", "sk-test").unwrap();
         let (agent, _) = app.build_agent(d.path()).await.unwrap();
         assert_eq!(agent.cfg.model, "gpt-4.1-mini");
@@ -269,8 +281,8 @@ mod tests {
     #[test]
     fn custom_commands() {
         let d = tempfile::tempdir().unwrap();
-        let mut app = App::with_paths(AppPaths::rooted(d.path())).unwrap();
-        app.settings.commands.push(codemind_core::config::CustomCommand { name: "review".into(), description: "".into(), prompt: "Revise $ARGUMENTS".into() });
+        let app = App::with_paths(AppPaths::rooted(d.path())).unwrap();
+        app.settings.write().unwrap().commands.push(codemind_core::config::CustomCommand { name: "review".into(), description: "".into(), prompt: "Revise $ARGUMENTS".into() });
         assert_eq!(app.expand_command("/review src/main.rs").unwrap(), "Revise src/main.rs");
         assert!(app.expand_command("/nope").is_none());
     }

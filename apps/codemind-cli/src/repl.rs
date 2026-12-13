@@ -145,9 +145,10 @@ async fn execute(agent: Agent, input: String, non_interactive: bool) -> Agent {
 }
 
 fn banner(app: &App, root: &std::path::Path, warnings: &[String]) {
-    let p = app.settings.active().map(|p| format!("{} · {}", p.name, if p.model.is_empty() { "(modelo padrão)" } else { &p.model })).unwrap_or_default();
+    let settings = app.settings();
+    let p = settings.active().map(|p| format!("{} · {}", p.name, if p.model.is_empty() { "(modelo padrão)" } else { &p.model })).unwrap_or_default();
     println!("{MINT}{BOLD}CodeMind{RESET} {DIM}v{}{RESET} — {p}", codemind_app::codemind_core::VERSION);
-    println!("{DIM}Projeto: {} · modo de permissão: {:?} · /help para ajuda{RESET}", root.display(), app.settings.permission_mode);
+    println!("{DIM}Projeto: {} · modo de permissão: {:?} · /help para ajuda{RESET}", root.display(), settings.permission_mode);
     for w in warnings {
         println!("{YELLOW}• {w}{RESET}");
     }
@@ -166,8 +167,7 @@ pub async fn run_once(app: App, root: PathBuf, prompt: &str) -> anyhow::Result<(
 }
 
 pub async fn chat(app: App, root: PathBuf, resume: Option<String>) -> anyhow::Result<()> {
-    let mut app = app;
-    app.settings.add_recent_project(root.clone());
+    app.update_settings(|s| s.add_recent_project(root.clone()));
     let _ = app.save_settings();
     let app = Arc::new(app);
     println!("{DIM}Preparando o modelo…{RESET}");
@@ -198,7 +198,7 @@ pub async fn chat(app: App, root: PathBuf, resume: Option<String>) -> anyhow::Re
                 "help" => println!("{HELP}"),
                 "exit" | "quit" => break,
                 "plan" => {
-                    agent.policy.mode = if agent.policy.mode == PermissionMode::ReadOnly { app.settings.permission_mode } else { PermissionMode::ReadOnly };
+                    agent.policy.mode = if agent.policy.mode == PermissionMode::ReadOnly { app.settings().permission_mode } else { PermissionMode::ReadOnly };
                     println!("Modo: {:?}", agent.policy.mode);
                 }
                 "mode" => match crate::parse_mode(arg) {

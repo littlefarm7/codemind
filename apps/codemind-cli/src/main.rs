@@ -187,7 +187,8 @@ fn main() {
 async fn run(cli: Cli) -> anyhow::Result<()> {
     let mut app = App::init()?;
     if let Some(m) = &cli.mode {
-        app.settings.permission_mode = parse_mode(m)?;
+        app.update_settings(|s| s.permission_mode = parse_mode(m).unwrap_or(s.permission_mode));
+        parse_mode(m)?;
     }
     let root = match &cli.project {
         Some(p) => p.canonicalize()?,
@@ -257,7 +258,7 @@ async fn models(app: &mut App, cmd: ModelsCmd) -> anyhow::Result<()> {
             if reg.models.is_empty() {
                 println!("Nenhum modelo instalado. Veja `codemind models catalog`.");
             }
-            let active = app.settings.provider("local").map(|p| p.model.clone()).unwrap_or_default();
+            let active = app.settings().provider("local").map(|p| p.model.clone()).unwrap_or_default();
             for m in &reg.models {
                 let p = app.plan_for(m);
                 println!(
@@ -327,10 +328,12 @@ async fn models(app: &mut App, cmd: ModelsCmd) -> anyhow::Result<()> {
         }
         ModelsCmd::Use { file } => {
             app.registry()?.get(&file).ok_or_else(|| anyhow::anyhow!("modelo {file} não encontrado"))?;
-            if let Some(p) = app.settings.providers.iter_mut().find(|p| p.id == "local") {
-                p.model = file.clone();
-            }
-            app.settings.active_provider = "local".into();
+            app.update_settings(|s| {
+                if let Some(p) = s.providers.iter_mut().find(|p| p.id == "local") {
+                    p.model = file.clone();
+                }
+                s.active_provider = "local".into();
+            });
             app.save_settings()?;
             println!("Modelo local ativo: {file}");
         }
@@ -341,7 +344,8 @@ async fn models(app: &mut App, cmd: ModelsCmd) -> anyhow::Result<()> {
         ModelsCmd::Dir { path } => {
             if let Some(p) = path {
                 std::fs::create_dir_all(&p)?;
-                app.settings.models_dir = Some(p.canonicalize()?);
+                let c = p.canonicalize()?;
+                app.update_settings(|s| s.models_dir = Some(c));
                 app.save_settings()?;
             }
             println!("{}", app.models_dir().display());
@@ -353,38 +357,43 @@ async fn models(app: &mut App, cmd: ModelsCmd) -> anyhow::Result<()> {
 async fn providers(app: &mut App, cmd: ProvidersCmd) -> anyhow::Result<()> {
     match cmd {
         ProvidersCmd::List => {
-            for p in &app.settings.providers {
+            let settings = app.settings();
+            for p in &settings.providers {
                 let key = if p.kind.is_local() { "-".to_string() } else { app.secrets.api_key(&p.id).map(|k| mask(&k)).unwrap_or_else(|| "sem chave".into()) };
-                println!("{} {:<12} {:<22} {:<40} {:<30} {}", if p.id == app.settings.active_provider { "*" } else { " " }, p.id, p.kind.label(), p.base_url, p.model, key);
+                println!("{} {:<12} {:<22} {:<40} {:<30} {}", if p.id == settings.active_provider { "*" } else { " " }, p.id, p.kind.label(), p.base_url, p.model, key);
             }
         }
         ProvidersCmd::Use { id } => {
-            app.settings.provider(&id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
-            app.settings.active_provider = id.clone();
+            app.settings().provider(&id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
+            app.update_settings(|s| s.active_provider = id.clone());
             app.save_settings()?;
             println!("Provedor ativo: {id}");
         }
         ProvidersCmd::SetKey { id } => {
-            app.settings.provider(&id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
+            app.settings().provider(&id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
             let key = rpassword_prompt(&format!("Chave de API para {id}: "))?;
             app.secrets.set_api_key(&id, key.trim())?;
             println!("Chave salva (cifrada) para {id}: {}", mask(key.trim()));
         }
         ProvidersCmd::SetModel { id, model } => {
-            let p = app.settings.providers.iter_mut().find(|p| p.id == id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
+            let mut s = app.settings.write().unwrap();
+            let p = s.providers.iter_mut().find(|p| p.id == id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
             p.model = model;
+            drop(s);
             app.save_settings()?;
         }
         ProvidersCmd::SetUrl { id, url } => {
-            let p = app.settings.providers.iter_mut().find(|p| p.id == id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
+            let mut s = app.settings.write().unwrap();
+            let p = s.providers.iter_mut().find(|p| p.id == id).ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
             p.base_url = url;
+            drop(s);
             app.save_settings()?;
         }
         ProvidersCmd::Add { id, name, url, model } => {
-            if app.settings.provider(&id).is_some() {
+            if app.settings().provider(&id).is_some() {
                 anyhow::bail!("já existe o provedor {id}");
             }
-            app.settings.providers.push(codemind_app::codemind_core::ProviderConfig {
+            app.settings.write().unwrap().providers.push(codemind_app::codemind_core::ProviderConfig {
                 id,
                 name,
                 kind: codemind_app::codemind_core::ProviderKind::OpenAiCompatible,
@@ -396,8 +405,8 @@ async fn providers(app: &mut App, cmd: ProvidersCmd) -> anyhow::Result<()> {
             app.save_settings()?;
         }
         ProvidersCmd::Test { id } => {
-            let id = id.unwrap_or_else(|| app.settings.active_provider.clone());
-            let cfg = app.settings.provider(&id).cloned().ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
+            let id = id.unwrap_or_else(|| app.settings().active_provider.clone());
+            let cfg = app.settings().provider(&id).cloned().ok_or_else(|| anyhow::anyhow!("provedor {id} não existe"))?;
             let ready = app.prepare(&cfg).await?;
             let models = ready.provider.list_models().await?;
             println!("Conexão OK com {} ({} modelos). Modelo configurado: {}", cfg.name, models.len(), ready.model);
